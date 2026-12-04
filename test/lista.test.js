@@ -1,31 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { agregarTarea, serializar, deserializar } from "../src/lista.js";
+import { aplicar, serializar, deserializar } from "../src/lista.js";
 
 const idFijo = (id) => () => id;
+const agregar = (texto) => ({ tipo: "agregar", texto });
 
-test("agregarTarea crea una Tarea pendiente con el texto recortado", () => {
-  const lista = agregarTarea([], "  comprar pan  ", idFijo("a"));
+test("aplicar \"agregar\" crea una Tarea pendiente con el texto recortado", () => {
+  const lista = aplicar([], agregar("  comprar pan  "), { crearId: idFijo("a") });
   assert.deepEqual(lista, [{ id: "a", texto: "comprar pan", completada: false }]);
 });
 
-test("agregarTarea con texto vacío o solo espacios no crea nada", () => {
+test("aplicar \"agregar\" con texto vacío o solo espacios devuelve la misma Lista", () => {
   const lista = [{ id: "a", texto: "comprar pan", completada: false }];
-  assert.deepEqual(agregarTarea(lista, "", idFijo("b")), lista);
-  assert.deepEqual(agregarTarea(lista, "   \t ", idFijo("b")), lista);
+  assert.equal(aplicar(lista, agregar(""), { crearId: idFijo("b") }), lista);
+  assert.equal(aplicar(lista, agregar("   \t "), { crearId: idFijo("b") }), lista);
 });
 
-test("agregarTarea mantiene el orden de creación y no modifica la Lista original", () => {
-  const original = agregarTarea([], "primera", idFijo("a"));
-  const nueva = agregarTarea(original, "segunda", idFijo("b"));
+test("aplicar \"agregar\" mantiene el orden de creación y no modifica la Lista original", () => {
+  const original = aplicar([], agregar("primera"), { crearId: idFijo("a") });
+  const nueva = aplicar(original, agregar("segunda"), { crearId: idFijo("b") });
   assert.deepEqual(nueva.map((t) => t.texto), ["primera", "segunda"]);
   assert.deepEqual(original, [{ id: "a", texto: "primera", completada: false }]);
 });
 
-test("agregarTarea genera ids distintos por defecto", () => {
-  const lista = agregarTarea(agregarTarea([], "una"), "otra");
+test("aplicar \"agregar\" genera ids distintos por defecto", () => {
+  const lista = aplicar(aplicar([], agregar("una")), agregar("otra"));
   assert.equal(typeof lista[0].id, "string");
   assert.notEqual(lista[0].id, lista[1].id);
+});
+
+test("aplicar una acción desconocida devuelve la misma Lista sin lanzar", () => {
+  const lista = [{ id: "a", texto: "comprar pan", completada: false }];
+  assert.equal(aplicar(lista, { tipo: "volar", id: "a" }), lista);
+  const vacia = [];
+  assert.equal(aplicar(vacia, { tipo: "volar" }), vacia);
 });
 
 test("serializar y deserializar devuelven la misma Lista", () => {

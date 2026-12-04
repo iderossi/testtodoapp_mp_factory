@@ -4,9 +4,31 @@
 
 const crearIdPorDefecto = () => crypto.randomUUID();
 
+// Única entrada para cambiar la Lista: aplica una acción `{ tipo, ...datos }`.
+// Devuelve una Lista nueva si hubo cambios o la MISMA Lista si no los hubo
+// (incluida una acción desconocida). `crearId` solo se usa al agregar.
+export function aplicar(lista, accion, { crearId = crearIdPorDefecto } = {}) {
+  switch (accion.tipo) {
+    case "agregar":
+      return agregarTarea(lista, accion.texto, crearId);
+    case "alternar":
+      return alternarTarea(lista, accion.id);
+    case "marcarTodas":
+      return marcarTodas(lista);
+    case "editar":
+      return editarTarea(lista, accion.id, accion.texto);
+    case "borrar":
+      return borrarTarea(lista, accion.id);
+    case "borrarCompletadas":
+      return borrarCompletadas(lista);
+    default:
+      return lista;
+  }
+}
+
 // Agrega una Tarea Pendiente al final de la Lista.
 // Si el texto queda vacío, devuelve la misma Lista.
-export function agregarTarea(lista, texto, crearId = crearIdPorDefecto) {
+function agregarTarea(lista, texto, crearId = crearIdPorDefecto) {
   const recortado = texto.trim();
   if (recortado === "") return lista;
   return [...lista, { id: crearId(), texto: recortado, completada: false }];
@@ -44,7 +66,7 @@ function esTarea(valor) {
 
 // Alterna una Tarea entre Pendiente y Completada.
 // Si no hay ninguna Tarea con ese id, devuelve la misma Lista.
-export function alternarTarea(lista, id) {
+function alternarTarea(lista, id) {
   if (!lista.some((tarea) => tarea.id === id)) return lista;
   return lista.map((tarea) =>
     tarea.id === id ? { ...tarea, completada: !tarea.completada } : tarea,
@@ -52,8 +74,10 @@ export function alternarTarea(lista, id) {
 }
 
 // Si alguna Tarea está Pendiente, completa todas; si todas están
-// Completadas, las vuelve a Pendiente.
-export function marcarTodas(lista) {
+// Completadas, las vuelve a Pendiente. Con una Lista no vacía siempre cambia
+// al menos una Tarea; solo la Lista vacía queda igual (misma referencia).
+function marcarTodas(lista) {
+  if (lista.length === 0) return lista;
   const completar = lista.some((tarea) => !tarea.completada);
   return lista.map((tarea) => ({ ...tarea, completada: completar }));
 }
@@ -71,7 +95,7 @@ export function textoContador(pendientes) {
 // Cambia el texto (recortado) de la Tarea con ese id.
 // Si el texto queda vacío, la Tarea se borra. Si no hay ninguna Tarea con
 // ese id o el texto no cambia, devuelve la misma Lista.
-export function editarTarea(lista, id, texto) {
+function editarTarea(lista, id, texto) {
   const recortado = texto.trim();
   if (recortado === "") return borrarTarea(lista, id);
   const tarea = lista.find((tarea) => tarea.id === id);
@@ -83,7 +107,7 @@ export function editarTarea(lista, id, texto) {
 
 // Quita la Tarea con ese id de la Lista.
 // Si no hay ninguna Tarea con ese id, devuelve la misma Lista.
-export function borrarTarea(lista, id) {
+function borrarTarea(lista, id) {
   if (!lista.some((tarea) => tarea.id === id)) return lista;
   return lista.filter((tarea) => tarea.id !== id);
 }
@@ -98,7 +122,7 @@ export function filtrar(lista, filtro) {
 
 // Saca de la Lista todas las Tareas Completadas.
 // Si no hay ninguna, devuelve la misma Lista.
-export function borrarCompletadas(lista) {
+function borrarCompletadas(lista) {
   if (!lista.some((tarea) => tarea.completada)) return lista;
   return lista.filter((tarea) => !tarea.completada);
 }
