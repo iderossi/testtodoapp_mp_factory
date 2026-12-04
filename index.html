@@ -16,9 +16,9 @@
     </nav>
 
     <main class="contenido">
-      <div id="vista-tareas" class="app">
+      <div id="vista-tareas" class="vista">
         <header>
-          <h1>Tareas</h1>
+          <h1 tabindex="-1">Tareas</h1>
           <form id="form-nueva-tarea" autocomplete="off">
             <label for="nueva-tarea" class="solo-lectores">Nueva tarea</label>
             <input
@@ -54,13 +54,10 @@
         </footer>
       </div>
 
-      <div id="vista-acerca-de" class="app acerca-de" hidden>
-        <h1>Acerca de</h1>
-        <p>
-          <strong>Tareas</strong> es una app para anotar cosas por hacer y marcar
-          cuáles ya se hicieron.
-        </p>
-        <p>Corre entera en tu navegador: las Tareas se guardan en este dispositivo.</p>
+      <div id="vista-acerca-de" class="vista acerca-de" hidden>
+        <h1 tabindex="-1">Acerca de Tareas</h1>
+        <p>Una app para anotar cosas por hacer y marcar cuáles ya se hicieron.</p>
+        <p>Corre en tu navegador: las Tareas se guardan en este dispositivo.</p>
         <p>
           Código fuente:
           <a href="https://github.com/iderossi/testtodoapp_mp_factory">github.com/iderossi/testtodoapp_mp_factory</a>

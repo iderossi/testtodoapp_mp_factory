@@ -9,3 +9,8 @@ export function rutaDesdeHash(hash) {
   if (hash === "#/acerca-de") return { vista: "acerca-de", filtro: "todas" };
   return { vista: "tareas", filtro: filtroDesdeHash(hash) };
 }
+
+// Título del documento para cada Vista, para que se anuncie al cambiarla.
+export function tituloDeVista(vista) {
+  return vista === "acerca-de" ? "Acerca de — Tareas" : "Tareas";
+}
