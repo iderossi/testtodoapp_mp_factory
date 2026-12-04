@@ -8,7 +8,7 @@ const crearIdPorDefecto = () => crypto.randomUUID();
 // Devuelve una Lista nueva si hubo cambios o la MISMA Lista si no los hubo
 // (incluida una acción desconocida). `crearId` solo se usa al agregar.
 export function aplicar(lista, accion, { crearId = crearIdPorDefecto } = {}) {
-  switch (accion.tipo) {
+  switch (accion?.tipo) {
     case "agregar":
       return agregarTarea(lista, accion.texto, crearId);
     case "alternar":
