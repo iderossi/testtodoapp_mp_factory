@@ -33,6 +33,16 @@
           Marcar todas como completadas
         </label>
         <span id="contador" class="contador" aria-live="polite"></span>
+        <nav aria-label="Filtro">
+          <ul class="filtros">
+            <li><a href="#/" data-filtro="todas">Todas</a></li>
+            <li><a href="#/pendientes" data-filtro="pendientes">Pendientes</a></li>
+            <li><a href="#/completadas" data-filtro="completadas">Completadas</a></li>
+          </ul>
+        </nav>
+        <button id="borrar-completadas" class="borrar-completadas" type="button" hidden>
+          Borrar completadas
+        </button>
       </footer>
     </main>
   </body>

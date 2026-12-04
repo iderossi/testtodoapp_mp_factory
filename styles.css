@@ -95,6 +95,56 @@ h1 {
   display: none;
 }
 
+.filtros {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filtros a {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+.filtros a:hover {
+  border-color: #e3c5c6;
+}
+
+.filtros a[aria-current="page"] {
+  border-color: #b83f45;
+  color: #b83f45;
+  font-weight: 600;
+}
+
+.borrar-completadas {
+  padding: 0.125rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.borrar-completadas:hover {
+  text-decoration: underline;
+}
+
+.borrar-completadas[hidden] {
+  display: none;
+}
+
+.filtros a:focus-visible,
+.borrar-completadas:focus-visible {
+  outline: 2px solid #b83f45;
+  outline-offset: 2px;
+}
+
 .marcar-todas {
   display: flex;
   align-items: center;
