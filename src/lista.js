@@ -28,7 +28,7 @@ export function aplicar(lista, accion, { crearId = crearIdPorDefecto } = {}) {
 
 // Agrega una Tarea Pendiente al final de la Lista.
 // Si el texto queda vacío, devuelve la misma Lista.
-function agregarTarea(lista, texto, crearId = crearIdPorDefecto) {
+function agregarTarea(lista, texto, crearId) {
   const recortado = texto.trim();
   if (recortado === "") return lista;
   return [...lista, { id: crearId(), texto: recortado, completada: false }];
