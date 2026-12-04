@@ -12,6 +12,12 @@
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
 import { rutaDesdeHash, tituloDeVista } from "./ruta.js";
+import {
+  destinoDelFoco,
+  enfocarTituloDeVista,
+  SIN_EDICION,
+  siguienteSesion,
+} from "./interaccion.js";
 
 // Monta la UI sobre el documento y devuelve `{ render }`.
 export function montarUI(documento, despachar) {
@@ -35,8 +41,11 @@ export function montarUI(documento, despachar) {
   let ultimaLista = [];
   // Vista dibujada en el último render; null antes del primero.
   let vistaActual = null;
-  // Si hay una Tarea en edición, la función que guarda esa edición.
-  let guardarEdicionEnCurso = null;
+  // Sesión de edición (ver interaccion.js): qué Tarea se está editando.
+  let sesion = SIN_EDICION;
+  // Texto de la Tarea (<span>) que reemplaza cada campo de edición abierto,
+  // para restaurarlo al cerrar la edición.
+  const etiquetaDeCampo = new WeakMap();
 
   casillaMarcarTodas.addEventListener("change", () => {
     despachar({ tipo: "marcarTodas" });
@@ -51,7 +60,7 @@ export function montarUI(documento, despachar) {
   ventana.addEventListener("hashchange", () => {
     // Atrás/adelante con una edición abierta: guardarla antes de redibujar,
     // como harían Enter o blur, para no perder el texto.
-    guardarEdicionEnCurso?.();
+    enviarASesion({ tipo: "cambioDeHash", texto: campoDeEdicion()?.value });
     render(ultimaLista);
   });
 
@@ -85,9 +94,9 @@ export function montarUI(documento, despachar) {
       "page",
     );
     documento.title = tituloDeVista(vista);
-    const cambioDeVista = vistaActual !== null && vistaActual !== vista;
+    const enfocarTitulo = enfocarTituloDeVista(vistaActual, vista);
     vistaActual = vista;
-    if (cambioDeVista) vistas[vista].querySelector("h1").focus();
+    if (enfocarTitulo) vistas[vista].querySelector("h1").focus();
   }
 
   // Todo el pie (contador, marcar todas, Filtros) se oculta con la Lista vacía.
@@ -121,24 +130,27 @@ export function montarUI(documento, despachar) {
   }
 
   // Despacha una acción sobre la Tarea `accion.id` y, tras redibujar, deja
-  // el foco en el control `selector` de esa Tarea si sigue visible; si no
-  // (se borró o el Filtro activo la oculta), en el de la Tarea visible
-  // siguiente o, si no hay, la anterior; si no queda ninguna, en el campo
-  // de nueva Tarea.
+  // el foco en el control `selector` de la Tarea que decide `destinoDelFoco`
+  // o, si no hay ninguna, en el campo de nueva Tarea.
   function despacharEnTarea(accion, selector) {
-    const idsAntes = [...ulTareas.children].map((li) => li.dataset.id);
-    const posicion = idsAntes.indexOf(accion.id);
+    const visiblesAntes = idsVisibles();
     despachar(accion);
-    const candidatos = [
-      accion.id,
-      ...idsAntes.slice(posicion + 1),
-      ...idsAntes.slice(0, Math.max(posicion, 0)).reverse(),
-    ];
-    const visibles = new Map(
-      [...ulTareas.children].map((li) => [li.dataset.id, li]),
-    );
-    const destino = candidatos.map((id) => visibles.get(id)).find(Boolean);
-    (destino?.querySelector(selector) ?? campoNueva).focus();
+    const destino = destinoDelFoco({
+      visiblesAntes,
+      visiblesDespues: idsVisibles(),
+      afectada: accion.id,
+    });
+    (liDeTarea(destino)?.querySelector(selector) ?? campoNueva).focus();
+  }
+
+  // Ids de las Tareas dibujadas, en orden.
+  function idsVisibles() {
+    return [...ulTareas.children].map((li) => li.dataset.id);
+  }
+
+  // <li> dibujado de la Tarea `id` en la Lista actual (undefined si no está).
+  function liDeTarea(id) {
+    return [...ulTareas.children].find((li) => li.dataset.id === id);
   }
 
   // Crea el <li> de una Tarea.
@@ -163,7 +175,7 @@ export function montarUI(documento, despachar) {
     // Enfocable para poder iniciar la edición con teclado (Enter o F2).
     etiquetaTexto.tabIndex = 0;
     etiquetaTexto.title = "Doble clic, Enter o F2 para editar";
-    const editar = () => entrarEnEdicion(li, etiquetaTexto, tarea);
+    const editar = () => entrarEnEdicion(tarea.id);
     etiquetaTexto.addEventListener("dblclick", editar);
     etiquetaTexto.addEventListener("keydown", (evento) => {
       if (evento.key === "Enter" || evento.key === "F2") {
@@ -185,52 +197,76 @@ export function montarUI(documento, despachar) {
     return li;
   }
 
+  // Pasa un evento a la sesión de edición y aplica su efecto. La sesión se
+  // actualiza antes de aplicar el efecto, así el blur que dispara el
+  // replaceWith (o el redibujo) ya no tiene efecto.
+  function enviarASesion(evento) {
+    const paso = siguienteSesion(sesion, evento);
+    sesion = paso.estado;
+    const { efecto } = paso;
+    if (efecto.tipo === "guardar") {
+      // Vacío ⇒ la Lista borra la Tarea; el foco sigue a destinoDelFoco.
+      cerrarCampo(efecto.id);
+      despacharEnTarea(
+        { tipo: "editar", id: efecto.id, texto: efecto.texto },
+        ".texto-tarea",
+      );
+    } else if (efecto.tipo === "cancelar") {
+      cerrarCampo(efecto.id)?.focus();
+    }
+  }
+
+  // Campo de edición abierto, si hay alguno.
+  function campoDeEdicion() {
+    return ulTareas.querySelector(".editar-tarea");
+  }
+
+  // Vuelve a poner el texto de la Tarea `id` en lugar de su campo de
+  // edición y lo devuelve (undefined si el campo ya no está).
+  function cerrarCampo(id) {
+    const li = liDeTarea(id);
+    const campo = li?.querySelector(".editar-tarea");
+    if (!campo) return undefined;
+    const etiquetaTexto = etiquetaDeCampo.get(campo);
+    li.classList.remove("editando");
+    campo.replaceWith(etiquetaTexto);
+    return etiquetaTexto;
+  }
+
   // Reemplaza el texto de la Tarea por un campo de edición con el foco.
   // Enter o blur guardan (vacío ⇒ se borra); Escape cancela y restaura.
-  function entrarEnEdicion(li, etiquetaTexto, tarea) {
+  // Si había otra edición abierta, la sesión la guarda primero; como eso
+  // puede redibujar la Lista, el campo se abre en la etiqueta de la Tarea
+  // `id` de la Lista actual, con su texto actual. Si la Tarea ya no está
+  // dibujada no se abre nada: la sesión queda sin campo en pantalla y el
+  // próximo evento la cierra sin efecto (ver interaccion.js).
+  function entrarEnEdicion(id) {
+    enviarASesion({ tipo: "abrir", id, texto: campoDeEdicion()?.value });
+    const li = liDeTarea(id);
+    const etiquetaTexto = li?.querySelector(".texto-tarea");
+    if (!etiquetaTexto) return;
+    const texto = etiquetaTexto.textContent;
+
     const campo = documento.createElement("input");
     campo.type = "text";
     campo.className = "editar-tarea";
-    campo.value = tarea.texto;
-    campo.setAttribute("aria-label", `Editar tarea: ${tarea.texto}`);
-
-    // Evita que el blur que sigue a Enter/Escape (o al redibujar) actúe otra vez.
-    let terminado = false;
-
-    function guardar() {
-      if (terminado) return;
-      salir();
-      despacharEnTarea(
-        { tipo: "editar", id: tarea.id, texto: campo.value },
-        ".texto-tarea",
-      );
-    }
-
-    function cancelar() {
-      if (terminado) return;
-      salir();
-      etiquetaTexto.focus();
-    }
-
-    function salir() {
-      terminado = true;
-      guardarEdicionEnCurso = null;
-      li.classList.remove("editando");
-      campo.replaceWith(etiquetaTexto);
-    }
+    campo.value = texto;
+    campo.setAttribute("aria-label", `Editar tarea: ${texto}`);
+    etiquetaDeCampo.set(campo, etiquetaTexto);
 
     campo.addEventListener("keydown", (evento) => {
       if (evento.key === "Enter") {
         evento.preventDefault();
-        guardar();
+        enviarASesion({ tipo: "enter", id, texto: campo.value });
       } else if (evento.key === "Escape") {
         evento.preventDefault();
-        cancelar();
+        enviarASesion({ tipo: "escape", id });
       }
     });
-    campo.addEventListener("blur", guardar);
+    campo.addEventListener("blur", () => {
+      enviarASesion({ tipo: "blur", id, texto: campo.value });
+    });
 
-    guardarEdicionEnCurso = guardar;
     li.classList.add("editando");
     etiquetaTexto.replaceWith(campo);
     campo.focus();
