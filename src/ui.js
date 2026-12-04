@@ -5,13 +5,13 @@
 // correspondiente (registrada en su `ACCIONES`), guarda y vuelve a llamar a
 // `render(lista)`, que redibuja todo desde cero.
 //
-// El Filtro es estado de vista: vive en el hash de la URL (no se guarda en
+// El Filtro es estado de la URL: vive en el hash (no se guarda en
 // localStorage). render lo lee en cada llamada y se vuelve a llamar ante
 // `hashchange`, así recargar, atrás y adelante lo respetan. Lo mismo vale
 // para la Vista activa (Tareas o Acerca de), que también sale del hash.
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
-import { rutaDesdeHash } from "./ruta.js";
+import { rutaDesdeHash, tituloDeVista } from "./ruta.js";
 
 // Monta la UI sobre el documento y devuelve `{ render }`.
 export function montarUI(documento, despachar) {
@@ -33,6 +33,8 @@ export function montarUI(documento, despachar) {
 
   // Última Lista dibujada, para redibujar cuando cambia el Filtro.
   let ultimaLista = [];
+  // Vista dibujada en el último render; null antes del primero.
+  let vistaActual = null;
   // Si hay una Tarea en edición, la función que guarda esa edición.
   let guardarEdicionEnCurso = null;
 
@@ -65,17 +67,27 @@ export function montarUI(documento, despachar) {
   function render(lista) {
     ultimaLista = lista;
     const { vista, filtro } = rutaDesdeHash(ventana.location.hash);
-    renderMenu(vista);
+    renderVista(vista);
     ulTareas.replaceChildren(...filtrar(lista, filtro).map(crearElementoTarea));
     renderPie(lista, filtro);
   }
 
-  // Muestra sólo la Vista activa y la marca en el Menú.
-  function renderMenu(vista) {
+  // Muestra sólo la Vista activa, la marca en el Menú y pone su título.
+  // Al cambiar de Vista (no en la carga inicial ni al cambiar sólo de
+  // Filtro) lleva el foco a su <h1> para que se anuncie.
+  function renderVista(vista) {
     for (const [nombre, elemento] of Object.entries(vistas)) {
       elemento.hidden = nombre !== vista;
     }
-    marcarActivo(enlacesMenu, (enlace) => enlace.dataset.vista === vista);
+    marcarActivo(
+      enlacesMenu,
+      (enlace) => enlace.dataset.vista === vista,
+      "page",
+    );
+    documento.title = tituloDeVista(vista);
+    const cambioDeVista = vistaActual !== null && vistaActual !== vista;
+    vistaActual = vista;
+    if (cambioDeVista) vistas[vista].querySelector("h1").focus();
   }
 
   // Todo el pie (contador, marcar todas, Filtros) se oculta con la Lista vacía.
@@ -88,15 +100,20 @@ export function montarUI(documento, despachar) {
       ? "Marcar todas como pendientes"
       : "Marcar todas como completadas";
     contador.textContent = textoContador(pendientes);
-    marcarActivo(enlacesFiltro, (enlace) => enlace.dataset.filtro === filtro);
+    marcarActivo(
+      enlacesFiltro,
+      (enlace) => enlace.dataset.filtro === filtro,
+      "true",
+    );
     botonBorrarCompletadas.hidden = pendientes === lista.length;
   }
 
-  // Pone `aria-current="page"` sólo en el enlace activo.
-  function marcarActivo(enlaces, esActivo) {
+  // Pone `aria-current` con `valor` sólo en el enlace activo: "page" para
+  // la Vista del Menú y "true" para el Filtro, así hay una sola "page".
+  function marcarActivo(enlaces, esActivo, valor) {
     for (const enlace of enlaces) {
       if (esActivo(enlace)) {
-        enlace.setAttribute("aria-current", "page");
+        enlace.setAttribute("aria-current", valor);
       } else {
         enlace.removeAttribute("aria-current");
       }
