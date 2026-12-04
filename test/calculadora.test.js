@@ -103,8 +103,13 @@ test("C sale del Error y la Calculadora vuelve a operar", () => {
 test("la entrada se limita a 12 dígitos", () => {
   assert.equal(pantallaTras("1234567890123"), "123456789012");
   assert.equal(pantallaTras("123456789012345+1="), "123456789013");
-  assert.equal(pantallaTras("0.12345678901234"), "0.12345678901");
+  assert.equal(pantallaTras("0.12345678901234"), "0.123456789012");
   assert.equal(pantallaTras("12345678901.23"), "12345678901.2");
+});
+
+test("el 0 de \"0.…\" no cuenta para el límite de 12 dígitos, igual que en un resultado", () => {
+  assert.equal(pantallaTras("0.1111111111111"), "0.111111111111");
+  assert.equal(pantallaTras(".1111111111111"), "0.111111111111");
 });
 
 test("con 12 dígitos todavía se puede poner el punto, y ⌫ vuelve a dejar lugar", () => {

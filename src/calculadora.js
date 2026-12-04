@@ -16,7 +16,8 @@
 // precedencia (2 + 3 × 4 = 20); dos operadores seguidos ⇒ gana el último;
 // después de =, un dígito empieza un número nuevo y un operador opera sobre
 // el resultado; = sin operación pendiente no hace nada; un solo punto por
-// número; la entrada tiene a lo sumo 12 dígitos; el resultado se redondea a
+// número; la entrada tiene a lo sumo 12 dígitos (sin contar el 0 de
+// "0.…"); el resultado se redondea a
 // 12 cifras significativas; dividir por cero ⇒ "Error", del que sólo sale C.
 
 const OPERACIONES = {
@@ -87,8 +88,10 @@ function resolver(estado, operador) {
   return { acumulado: redondeado, operador, entrada: null, error: false };
 }
 
+// Dígitos de un número escrito, sin contar el 0 entero de "0.…": así la
+// entrada y el resultado tienen el mismo tope (0.333333333333).
 function cantidadDeDigitos(texto) {
-  return texto.replace(/[^0-9]/g, "").length;
+  return texto.replace(/^0\./, ".").replace(/[^0-9]/g, "").length;
 }
 
 // Texto de un resultado (ya redondeado a 12 cifras significativas): en
