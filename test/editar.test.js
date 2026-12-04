@@ -31,6 +31,19 @@ test("borrarTarea quita la Tarea indicada sin modificar la Lista original", () =
   assert.deepEqual(original, lista());
 });
 
-test("borrarTarea con un id inexistente deja la Lista igual", () => {
-  assert.deepEqual(borrarTarea(lista(), "zzz"), lista());
+test("borrarTarea con un id inexistente devuelve la misma Lista", () => {
+  const original = lista();
+  assert.equal(borrarTarea(original, "zzz"), original);
+});
+
+test("editarTarea con un id inexistente devuelve la misma Lista", () => {
+  const original = lista();
+  assert.equal(editarTarea(original, "zzz", "otra cosa"), original);
+  assert.equal(editarTarea(original, "zzz", "   "), original);
+});
+
+test("editarTarea con el mismo texto (recortado) devuelve la misma Lista", () => {
+  const original = lista();
+  assert.equal(editarTarea(original, "a", "comprar pan"), original);
+  assert.equal(editarTarea(original, "a", "  comprar pan "), original);
 });

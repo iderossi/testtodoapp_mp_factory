@@ -5,6 +5,7 @@
 const crearIdPorDefecto = () => crypto.randomUUID();
 
 // Agrega una Tarea Pendiente al final de la Lista.
+// Si el texto queda vacío, devuelve la misma Lista.
 export function agregarTarea(lista, texto, crearId = crearIdPorDefecto) {
   const recortado = texto.trim();
   if (recortado === "") return lista;
@@ -67,17 +68,22 @@ export function textoContador(pendientes) {
 }
 
 // Cambia el texto (recortado) de la Tarea con ese id.
-// Si el texto queda vacío, la Tarea se borra.
+// Si el texto queda vacío, la Tarea se borra. Si no hay ninguna Tarea con
+// ese id o el texto no cambia, devuelve la misma Lista.
 export function editarTarea(lista, id, texto) {
   const recortado = texto.trim();
-  if (recortado === "") return lista.filter((tarea) => tarea.id !== id);
-  return lista.map((tarea) =>
-    tarea.id === id ? { ...tarea, texto: recortado } : tarea,
+  if (recortado === "") return borrarTarea(lista, id);
+  const tarea = lista.find((tarea) => tarea.id === id);
+  if (!tarea || tarea.texto === recortado) return lista;
+  return lista.map((otra) =>
+    otra.id === id ? { ...otra, texto: recortado } : otra,
   );
 }
 
 // Quita la Tarea con ese id de la Lista.
+// Si no hay ninguna Tarea con ese id, devuelve la misma Lista.
 export function borrarTarea(lista, id) {
+  if (!lista.some((tarea) => tarea.id === id)) return lista;
   return lista.filter((tarea) => tarea.id !== id);
 }
 
