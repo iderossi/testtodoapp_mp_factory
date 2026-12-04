@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   destinoDelFoco,
-  focoDeVista,
+  enfocarTituloDeVista,
   SIN_EDICION,
   siguienteSesion,
 } from "../src/interaccion.js";
@@ -88,7 +88,7 @@ test("Escape con una edición abierta la cancela, sin guardar", () => {
   assert.deepEqual(
     efectos(
       { tipo: "abrir", id: "a" },
-      { tipo: "escape", id: "a", texto: "comprar pan" },
+      { tipo: "escape", id: "a" },
     ),
     [{ tipo: "cancelar", id: "a" }],
   );
@@ -119,7 +119,7 @@ test("el blur que llega después de Escape no guarda", () => {
   assert.deepEqual(
     efectos(
       { tipo: "abrir", id: "a" },
-      { tipo: "escape", id: "a", texto: "comprar pan" },
+      { tipo: "escape", id: "a" },
       { tipo: "blur", id: "a", texto: "comprar pan" },
     ),
     [{ tipo: "cancelar", id: "a" }],
@@ -165,15 +165,37 @@ test("un blur tardío del campo de la edición anterior no guarda la nueva", () 
   );
 });
 
+test("sin campo de edición en pantalla (texto undefined), cerrar la sesión no guarda", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "cambioDeHash", texto: undefined },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [],
+  );
+});
+
+test("abrir otra edición sin campo de la anterior en pantalla no guarda la anterior", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "abrir", id: "b", texto: undefined },
+      { tipo: "enter", id: "b", texto: "pagar luz" },
+    ),
+    [{ tipo: "guardar", id: "b", texto: "pagar luz" }],
+  );
+});
+
 test("al cambiar de Vista el foco va al título de la nueva", () => {
-  assert.equal(focoDeVista("tareas", "acerca-de"), true);
-  assert.equal(focoDeVista("acerca-de", "tareas"), true);
+  assert.equal(enfocarTituloDeVista("tareas", "acerca-de"), true);
+  assert.equal(enfocarTituloDeVista("acerca-de", "tareas"), true);
 });
 
 test("al cambiar sólo el Filtro (misma Vista) el foco no se mueve", () => {
-  assert.equal(focoDeVista("tareas", "tareas"), false);
+  assert.equal(enfocarTituloDeVista("tareas", "tareas"), false);
 });
 
 test("en la carga inicial (sin Vista anterior) el foco no se mueve", () => {
-  assert.equal(focoDeVista(null, "tareas"), false);
+  assert.equal(enfocarTituloDeVista(null, "tareas"), false);
 });

@@ -15,7 +15,7 @@ export function destinoDelFoco({ visiblesAntes, visiblesDespues, afectada }) {
 
 // Indica si el foco va al título de la Vista nueva: sólo si cambió la Vista,
 // no al cambiar sólo el Filtro ni en la carga inicial (`vistaAnterior` null).
-export function focoDeVista(vistaAnterior, vistaNueva) {
+export function enfocarTituloDeVista(vistaAnterior, vistaNueva) {
   return vistaAnterior !== null && vistaAnterior !== vistaNueva;
 }
 
@@ -39,16 +39,23 @@ export function focoDeVista(vistaAnterior, vistaNueva) {
 // abierta; Escape la cancela. Sin edición abierta, o si el evento viene del
 // campo de otra Tarea (un blur tardío), no hay efecto: nunca se guarda dos
 // veces.
+//
+// Si `texto` es undefined (no hay campo de edición en pantalla: p.ej. la
+// Tarea dejó de estar dibujada), la edición abierta se cierra sin efecto:
+// no hay texto que guardar.
 export const SIN_EDICION = Object.freeze({ editando: null });
 
 const NADA = Object.freeze({ tipo: "nada" });
 
+// Efecto de guardar la edición abierta, o nada si no hay texto.
+function guardar(id, texto) {
+  return texto === undefined ? NADA : { tipo: "guardar", id, texto };
+}
+
 export function siguienteSesion(estado, evento) {
   if (evento.tipo === "abrir") {
     const efecto =
-      estado.editando === null
-        ? NADA
-        : { tipo: "guardar", id: estado.editando, texto: evento.texto };
+      estado.editando === null ? NADA : guardar(estado.editando, evento.texto);
     return { estado: { editando: evento.id }, efecto };
   }
   const deOtraTarea = "id" in evento && evento.id !== estado.editando;
@@ -59,8 +66,5 @@ export function siguienteSesion(estado, evento) {
       efecto: { tipo: "cancelar", id: estado.editando },
     };
   }
-  return {
-    estado: SIN_EDICION,
-    efecto: { tipo: "guardar", id: estado.editando, texto: evento.texto },
-  };
+  return { estado: SIN_EDICION, efecto: guardar(estado.editando, evento.texto) };
 }
