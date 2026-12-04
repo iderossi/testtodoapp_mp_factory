@@ -19,7 +19,7 @@ export function serializar(lista) {
 
 // Reconstruye una Lista a partir de texto guardado.
 // Si el texto no es JSON válido, no hay nada guardado o el formato es
-// inesperado, devuelve una Lista vacía.
+// inesperado (incluidos ids repetidos), devuelve una Lista vacía.
 export function deserializar(texto) {
   let datos;
   try {
@@ -28,6 +28,7 @@ export function deserializar(texto) {
     return [];
   }
   if (!Array.isArray(datos) || !datos.every(esTarea)) return [];
+  if (new Set(datos.map((tarea) => tarea.id)).size !== datos.length) return [];
   return datos.map(({ id, texto, completada }) => ({ id, texto, completada }));
 }
 
