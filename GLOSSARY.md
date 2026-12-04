@@ -21,5 +21,13 @@ El conjunto de todas las **Tareas** que la persona tiene guardadas en su navegad
 _Avoid_: Tablero, proyecto
 
 **Filtro**:
-La vista de la **Lista** que se muestra: todas, solo **Pendientes** o solo **Completadas**.
+Qué **Tareas** de la **Lista** se muestran: todas, solo **Pendientes** o solo **Completadas**.
 _Avoid_: Pestaña, categoría
+
+**Vista**:
+Cada una de las pantallas de la app entre las que se navega desde el **Menú**: **Tareas** (la **Lista** con su **Filtro**) y **Acerca de**.
+_Avoid_: Página, sección, pantalla
+
+**Menú**:
+La barra de navegación que lista las **Vistas** y marca la activa.
+_Avoid_: Sidebar, nav, barra lateral
