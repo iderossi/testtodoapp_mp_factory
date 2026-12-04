@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filtrar, borrarCompletadas } from "../src/lista.js";
+import { aplicar, filtrar } from "../src/lista.js";
 
 const pendiente = (id, texto = id) => ({ id, texto, completada: false });
 const completada = (id, texto = id) => ({ id, texto, completada: true });
+const borrarCompletadas = { tipo: "borrarCompletadas" };
 
 const lista = [pendiente("a"), completada("b"), pendiente("c"), completada("d")];
 
@@ -19,12 +20,17 @@ test("filtrar con el Filtro \"completadas\" muestra sólo las Tareas Completadas
   assert.deepEqual(filtrar(lista, "completadas"), [completada("b"), completada("d")]);
 });
 
-test("borrarCompletadas saca todas las Tareas Completadas y deja las Pendientes", () => {
-  assert.deepEqual(borrarCompletadas(lista), [pendiente("a"), pendiente("c")]);
+test("aplicar \"borrarCompletadas\" saca todas las Tareas Completadas y deja las Pendientes", () => {
+  assert.deepEqual(aplicar(lista, borrarCompletadas), [pendiente("a"), pendiente("c")]);
   assert.deepEqual(lista, [pendiente("a"), completada("b"), pendiente("c"), completada("d")]);
 });
 
-test("borrarCompletadas sin Tareas Completadas devuelve la misma Lista", () => {
+test("aplicar \"borrarCompletadas\" sin Tareas Completadas devuelve la misma Lista", () => {
   const sinCompletadas = [pendiente("a"), pendiente("b")];
-  assert.equal(borrarCompletadas(sinCompletadas), sinCompletadas);
+  assert.equal(aplicar(sinCompletadas, borrarCompletadas), sinCompletadas);
+});
+
+test("aplicar \"borrarCompletadas\" sobre una Lista vacía devuelve la misma Lista", () => {
+  const vacia = [];
+  assert.equal(aplicar(vacia, borrarCompletadas), vacia);
 });
