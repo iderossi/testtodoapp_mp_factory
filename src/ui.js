@@ -10,21 +10,44 @@
 // - controles globales (contador, marcar todas, filtros) ⇒ engancharlos en
 //   `montarUI` y actualizarlos en `render`;
 // - nuevas acciones ⇒ despacharlas aquí y registrarlas en `ACCIONES` de app.js.
+//
+// El Filtro es estado de vista: vive en el hash de la URL (no se guarda en
+// localStorage). render lo lee en cada llamada y se vuelve a llamar ante
+// `hashchange`, así recargar, atrás y adelante lo respetan.
 
-import { contarPendientes, textoContador } from "./lista.js";
+import {
+  contarPendientes,
+  textoContador,
+  filtrar,
+  filtroDesdeHash,
+} from "./lista.js";
 
 // Monta la UI sobre el documento y devuelve `{ render }`.
 export function montarUI(documento, despachar) {
+  const ventana = documento.defaultView;
   const formulario = documento.querySelector("#form-nueva-tarea");
   const campoNueva = documento.querySelector("#nueva-tarea");
   const listaTareas = documento.querySelector("#lista-tareas");
   const pie = documento.querySelector("#pie");
   const marcarTodas = documento.querySelector("#marcar-todas");
   const contador = documento.querySelector("#contador");
+  const enlacesFiltro = [...documento.querySelectorAll("[data-filtro]")];
+  const botonBorrarCompletadas = documento.querySelector("#borrar-completadas");
+
+  // Última Lista dibujada, para redibujar cuando cambia el Filtro.
+  let ultimaLista = [];
 
   marcarTodas.addEventListener("change", () => {
     despachar({ tipo: "marcarTodas" });
   });
+
+  botonBorrarCompletadas.addEventListener("click", () => {
+    despachar({ tipo: "borrarCompletadas" });
+    // El botón queda oculto: llevar el foco al campo de nueva Tarea.
+    campoNueva.focus();
+  });
+
+  ventana.addEventListener("hashchange", () => render(ultimaLista));
 
   formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
@@ -32,19 +55,33 @@ export function montarUI(documento, despachar) {
     campoNueva.value = "";
   });
 
+  // Muestra sólo las Tareas del Filtro activo; el pie (contador, marcar
+  // todas, borrar completadas) opera siempre sobre la Lista completa.
   function render(lista) {
+    ultimaLista = lista;
+    const filtro = filtroDesdeHash(ventana.location.hash);
     listaTareas.replaceChildren(
-      ...lista.map((tarea) => crearItem(documento, tarea, despachar)),
+      ...filtrar(lista, filtro).map((tarea) =>
+        crearItem(documento, tarea, despachar),
+      ),
     );
-    renderPie(lista);
+    renderPie(lista, filtro);
   }
 
-  // Contador y "marcar todas": ocultos con la Lista vacía.
-  function renderPie(lista) {
+  // Todo el pie (contador, marcar todas, Filtros) se oculta con la Lista vacía.
+  function renderPie(lista, filtro) {
     const pendientes = contarPendientes(lista);
     pie.hidden = lista.length === 0;
     marcarTodas.checked = lista.length > 0 && pendientes === 0;
     contador.textContent = textoContador(pendientes);
+    for (const enlace of enlacesFiltro) {
+      if (enlace.dataset.filtro === filtro) {
+        enlace.setAttribute("aria-current", "page");
+      } else {
+        enlace.removeAttribute("aria-current");
+      }
+    }
+    botonBorrarCompletadas.hidden = pendientes === lista.length;
   }
 
   return { render };

@@ -5,6 +5,7 @@ import {
   marcarTodas,
   editarTarea,
   borrarTarea,
+  borrarCompletadas,
 } from "./lista.js";
 import { cargar, guardar } from "./almacen.js";
 import { montarUI } from "./ui.js";
@@ -17,6 +18,7 @@ const ACCIONES = {
   marcarTodas: (lista) => marcarTodas(lista),
   editar: (lista, { id, texto }) => editarTarea(lista, id, texto),
   borrar: (lista, { id }) => borrarTarea(lista, id),
+  borrarCompletadas: (lista) => borrarCompletadas(lista),
 };
 
 let lista = cargar();
