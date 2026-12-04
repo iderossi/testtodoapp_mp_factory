@@ -1,6 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { destinoDelFoco } from "../src/interaccion.js";
+import {
+  destinoDelFoco,
+  focoDeVista,
+  SIN_EDICION,
+  siguienteSesion,
+} from "../src/interaccion.js";
+
+// Aplica los eventos en orden desde SIN_EDICION y devuelve los efectos que
+// no son "nada", que es lo que ve la UI.
+function efectos(...eventos) {
+  let estado = SIN_EDICION;
+  const resultado = [];
+  for (const evento of eventos) {
+    const paso = siguienteSesion(estado, evento);
+    estado = paso.estado;
+    if (paso.efecto.tipo !== "nada") resultado.push(paso.efecto);
+  }
+  return resultado;
+}
 
 test("al alternar una Tarea que sigue visible, el foco queda en esa misma Tarea", () => {
   const destino = destinoDelFoco({
@@ -54,4 +72,108 @@ test("al borrar la única Tarea no hay destino (el foco va al campo de nueva Tar
     afectada: "a",
   });
   assert.equal(destino, null);
+});
+
+test("Enter con una edición abierta guarda el texto escrito", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "enter", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("Escape con una edición abierta la cancela, sin guardar", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "escape", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "cancelar", id: "a" }],
+  );
+});
+
+test("blur con una edición abierta guarda el texto escrito", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("el blur que llega después de Enter no guarda otra vez", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "enter", id: "a", texto: "comprar pan" },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("el blur que llega después de Escape no guarda", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "escape", id: "a", texto: "comprar pan" },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "cancelar", id: "a" }],
+  );
+});
+
+test("cambiar el hash (Filtro o Vista) con una edición abierta la guarda", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "cambioDeHash", texto: "comprar pan" },
+    ),
+    [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("cambiar el hash sin edición abierta no tiene efecto", () => {
+  assert.deepEqual(efectos({ tipo: "cambioDeHash" }), []);
+});
+
+test("abrir la edición de otra Tarea con una abierta guarda la anterior", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "abrir", id: "b", texto: "comprar pan" },
+      { tipo: "enter", id: "b", texto: "pagar luz" },
+    ),
+    [
+      { tipo: "guardar", id: "a", texto: "comprar pan" },
+      { tipo: "guardar", id: "b", texto: "pagar luz" },
+    ],
+  );
+});
+
+test("un blur tardío del campo de la edición anterior no guarda la nueva", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "abrir", id: "b", texto: "comprar pan" },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("al cambiar de Vista el foco va al título de la nueva", () => {
+  assert.equal(focoDeVista("tareas", "acerca-de"), true);
+  assert.equal(focoDeVista("acerca-de", "tareas"), true);
+});
+
+test("al cambiar sólo el Filtro (misma Vista) el foco no se mueve", () => {
+  assert.equal(focoDeVista("tareas", "tareas"), false);
+});
+
+test("en la carga inicial (sin Vista anterior) el foco no se mueve", () => {
+  assert.equal(focoDeVista(null, "tareas"), false);
 });
