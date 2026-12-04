@@ -22,12 +22,9 @@ test("rutaDesdeHash con un hash vacío lleva a la Vista Tareas con el Filtro \"t
   assert.deepEqual(rutaDesdeHash(""), { vista: "tareas", filtro: "todas" });
 });
 
-test("rutaDesdeHash con un hash desconocido lleva a la Vista Tareas con el Filtro \"todas\"", () => {
-  assert.deepEqual(rutaDesdeHash("#/loquesea"), { vista: "tareas", filtro: "todas" });
-});
-
-test("rutaDesdeHash con \"#\" u otro hash desconocido lleva a la Vista Tareas con el Filtro \"todas\"", () => {
+test("rutaDesdeHash con \"#\", \"#/todas\" o un hash desconocido lleva a la Vista Tareas con el Filtro \"todas\"", () => {
   assert.deepEqual(rutaDesdeHash("#"), { vista: "tareas", filtro: "todas" });
+  assert.deepEqual(rutaDesdeHash("#/loquesea"), { vista: "tareas", filtro: "todas" });
   assert.deepEqual(rutaDesdeHash("#/cualquiera"), { vista: "tareas", filtro: "todas" });
   assert.deepEqual(rutaDesdeHash("#/todas"), { vista: "tareas", filtro: "todas" });
 });

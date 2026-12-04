@@ -36,6 +36,13 @@ test("aplicar una acción desconocida devuelve la misma Lista sin lanzar", () =>
   assert.equal(aplicar(vacia, { tipo: "volar" }), vacia);
 });
 
+test("aplicar sin acción o con una acción sin tipo devuelve la misma Lista sin lanzar", () => {
+  const lista = [{ id: "a", texto: "comprar pan", completada: false }];
+  assert.equal(aplicar(lista, undefined), lista);
+  assert.equal(aplicar(lista, null), lista);
+  assert.equal(aplicar(lista, {}), lista);
+});
+
 test("serializar y deserializar devuelven la misma Lista", () => {
   const lista = [
     { id: "a", texto: "comprar pan", completada: false },
