@@ -80,3 +80,27 @@ export function editarTarea(lista, id, texto) {
 export function borrarTarea(lista, id) {
   return lista.filter((tarea) => tarea.id !== id);
 }
+
+// Las Tareas de la Lista que se ven con un Filtro:
+// "todas", "pendientes" o "completadas".
+export function filtrar(lista, filtro) {
+  if (filtro === "pendientes") return lista.filter((tarea) => !tarea.completada);
+  if (filtro === "completadas") return lista.filter((tarea) => tarea.completada);
+  return lista;
+}
+
+// Saca de la Lista todas las Tareas Completadas.
+// Si no hay ninguna, devuelve la misma Lista.
+export function borrarCompletadas(lista) {
+  if (!lista.some((tarea) => tarea.completada)) return lista;
+  return lista.filter((tarea) => !tarea.completada);
+}
+
+// Traduce el hash de la URL al Filtro activo:
+// "#/pendientes" ⇒ "pendientes", "#/completadas" ⇒ "completadas",
+// cualquier otro ("#/", vacío o desconocido) ⇒ "todas".
+export function filtroDesdeHash(hash) {
+  if (hash === "#/pendientes") return "pendientes";
+  if (hash === "#/completadas") return "completadas";
+  return "todas";
+}
