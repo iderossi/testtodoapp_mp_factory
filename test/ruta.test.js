@@ -26,6 +26,12 @@ test("rutaDesdeHash con un hash desconocido lleva a la Vista Tareas con el Filtr
   assert.deepEqual(rutaDesdeHash("#/loquesea"), { vista: "tareas", filtro: "todas" });
 });
 
+test("rutaDesdeHash con \"#\" u otro hash desconocido lleva a la Vista Tareas con el Filtro \"todas\"", () => {
+  assert.deepEqual(rutaDesdeHash("#"), { vista: "tareas", filtro: "todas" });
+  assert.deepEqual(rutaDesdeHash("#/cualquiera"), { vista: "tareas", filtro: "todas" });
+  assert.deepEqual(rutaDesdeHash("#/todas"), { vista: "tareas", filtro: "todas" });
+});
+
 test("tituloDeVista de la Vista Tareas es \"Tareas\"", () => {
   assert.equal(tituloDeVista("tareas"), "Tareas");
 });

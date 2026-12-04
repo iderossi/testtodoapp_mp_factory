@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filtrar, borrarCompletadas, filtroDesdeHash } from "../src/lista.js";
+import { filtrar, borrarCompletadas } from "../src/lista.js";
 
 const pendiente = (id, texto = id) => ({ id, texto, completada: false });
 const completada = (id, texto = id) => ({ id, texto, completada: true });
@@ -27,17 +27,4 @@ test("borrarCompletadas saca todas las Tareas Completadas y deja las Pendientes"
 test("borrarCompletadas sin Tareas Completadas devuelve la misma Lista", () => {
   const sinCompletadas = [pendiente("a"), pendiente("b")];
   assert.equal(borrarCompletadas(sinCompletadas), sinCompletadas);
-});
-
-test("filtroDesdeHash traduce cada hash de la URL a su Filtro", () => {
-  assert.equal(filtroDesdeHash("#/"), "todas");
-  assert.equal(filtroDesdeHash("#/pendientes"), "pendientes");
-  assert.equal(filtroDesdeHash("#/completadas"), "completadas");
-});
-
-test("filtroDesdeHash con un hash vacío o desconocido equivale a \"todas\"", () => {
-  assert.equal(filtroDesdeHash(""), "todas");
-  assert.equal(filtroDesdeHash("#"), "todas");
-  assert.equal(filtroDesdeHash("#/cualquiera"), "todas");
-  assert.equal(filtroDesdeHash("#/todas"), "todas");
 });

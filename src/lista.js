@@ -102,12 +102,3 @@ export function borrarCompletadas(lista) {
   if (!lista.some((tarea) => tarea.completada)) return lista;
   return lista.filter((tarea) => !tarea.completada);
 }
-
-// Traduce el hash de la URL al Filtro activo:
-// "#/pendientes" ⇒ "pendientes", "#/completadas" ⇒ "completadas",
-// cualquier otro ("#/", vacío o desconocido) ⇒ "todas".
-export function filtroDesdeHash(hash) {
-  if (hash === "#/pendientes") return "pendientes";
-  if (hash === "#/completadas") return "completadas";
-  return "todas";
-}
