@@ -8,42 +8,64 @@
     <script type="module" src="src/app.js"></script>
   </head>
   <body>
-    <main class="app">
-      <header>
-        <h1>Tareas</h1>
-        <form id="form-nueva-tarea" autocomplete="off">
-          <label for="nueva-tarea" class="solo-lectores">Nueva tarea</label>
-          <input
-            id="nueva-tarea"
-            class="nueva-tarea"
-            type="text"
-            placeholder="¿Qué hay que hacer?"
-            autofocus
-          />
-        </form>
-      </header>
+    <nav class="menu" aria-label="Menú">
+      <ul>
+        <li><a href="#/" data-vista="tareas">Tareas</a></li>
+        <li><a href="#/acerca-de" data-vista="acerca-de">Acerca de</a></li>
+      </ul>
+    </nav>
 
-      <section class="principal" aria-label="Lista de tareas">
-        <ul id="lista-tareas" class="lista-tareas"></ul>
-      </section>
+    <main class="contenido">
+      <div id="vista-tareas" class="app">
+        <header>
+          <h1>Tareas</h1>
+          <form id="form-nueva-tarea" autocomplete="off">
+            <label for="nueva-tarea" class="solo-lectores">Nueva tarea</label>
+            <input
+              id="nueva-tarea"
+              class="nueva-tarea"
+              type="text"
+              placeholder="¿Qué hay que hacer?"
+              autofocus
+            />
+          </form>
+        </header>
 
-      <footer id="pie" class="pie" hidden>
-        <label class="marcar-todas">
-          <input id="marcar-todas" type="checkbox" />
-          <span id="texto-marcar-todas">Marcar todas como completadas</span>
-        </label>
-        <span id="contador" class="contador" aria-live="polite"></span>
-        <nav aria-label="Filtro">
-          <ul class="filtros">
-            <li><a href="#/" data-filtro="todas">Todas</a></li>
-            <li><a href="#/pendientes" data-filtro="pendientes">Pendientes</a></li>
-            <li><a href="#/completadas" data-filtro="completadas">Completadas</a></li>
-          </ul>
-        </nav>
-        <button id="borrar-completadas" class="borrar-completadas" type="button" hidden>
-          Borrar completadas
-        </button>
-      </footer>
+        <section class="principal" aria-label="Lista de tareas">
+          <ul id="lista-tareas" class="lista-tareas"></ul>
+        </section>
+
+        <footer id="pie" class="pie" hidden>
+          <label class="marcar-todas">
+            <input id="marcar-todas" type="checkbox" />
+            <span id="texto-marcar-todas">Marcar todas como completadas</span>
+          </label>
+          <span id="contador" class="contador" aria-live="polite"></span>
+          <nav aria-label="Filtro">
+            <ul class="filtros">
+              <li><a href="#/" data-filtro="todas">Todas</a></li>
+              <li><a href="#/pendientes" data-filtro="pendientes">Pendientes</a></li>
+              <li><a href="#/completadas" data-filtro="completadas">Completadas</a></li>
+            </ul>
+          </nav>
+          <button id="borrar-completadas" class="borrar-completadas" type="button" hidden>
+            Borrar completadas
+          </button>
+        </footer>
+      </div>
+
+      <div id="vista-acerca-de" class="app acerca-de" hidden>
+        <h1>Acerca de</h1>
+        <p>
+          <strong>Tareas</strong> es una app para anotar cosas por hacer y marcar
+          cuáles ya se hicieron.
+        </p>
+        <p>Corre entera en tu navegador: las Tareas se guardan en este dispositivo.</p>
+        <p>
+          Código fuente:
+          <a href="https://github.com/iderossi/testtodoapp_mp_factory">github.com/iderossi/testtodoapp_mp_factory</a>
+        </p>
+      </div>
     </main>
   </body>
 </html>
