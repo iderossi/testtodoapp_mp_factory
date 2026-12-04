@@ -65,3 +65,18 @@ export function contarPendientes(lista) {
 export function textoContador(pendientes) {
   return pendientes === 1 ? "1 tarea pendiente" : `${pendientes} tareas pendientes`;
 }
+
+// Cambia el texto (recortado) de la Tarea con ese id.
+// Si el texto queda vacío, la Tarea se borra.
+export function editarTarea(lista, id, texto) {
+  const recortado = texto.trim();
+  if (recortado === "") return lista.filter((tarea) => tarea.id !== id);
+  return lista.map((tarea) =>
+    tarea.id === id ? { ...tarea, texto: recortado } : tarea,
+  );
+}
+
+// Quita la Tarea con ese id de la Lista.
+export function borrarTarea(lista, id) {
+  return lista.filter((tarea) => tarea.id !== id);
+}

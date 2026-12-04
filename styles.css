@@ -70,7 +70,10 @@ h1 {
 }
 
 .alternar:focus-visible,
-.marcar-todas input:focus-visible {
+.marcar-todas input:focus-visible,
+.texto-tarea:focus-visible,
+.borrar-tarea:focus-visible,
+.editar-tarea:focus-visible {
   outline: 2px solid #b83f45;
   outline-offset: 2px;
 }
@@ -97,6 +100,27 @@ h1 {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
+}
+
+.editar-tarea {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  border: 1px solid #999;
+}
+
+.borrar-tarea {
+  padding: 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #b83f45;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tarea.editando .borrar-tarea {
+  display: none;
 }
 
 /* Visible sólo para lectores de pantalla. */
