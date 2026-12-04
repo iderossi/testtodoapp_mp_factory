@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   destinoDelFoco,
-  focoDeVista,
+  enfocarTituloDeVista,
   SIN_EDICION,
   siguienteSesion,
 } from "../src/interaccion.js";
@@ -188,14 +188,14 @@ test("abrir otra edición sin campo de la anterior en pantalla no guarda la ante
 });
 
 test("al cambiar de Vista el foco va al título de la nueva", () => {
-  assert.equal(focoDeVista("tareas", "acerca-de"), true);
-  assert.equal(focoDeVista("acerca-de", "tareas"), true);
+  assert.equal(enfocarTituloDeVista("tareas", "acerca-de"), true);
+  assert.equal(enfocarTituloDeVista("acerca-de", "tareas"), true);
 });
 
 test("al cambiar sólo el Filtro (misma Vista) el foco no se mueve", () => {
-  assert.equal(focoDeVista("tareas", "tareas"), false);
+  assert.equal(enfocarTituloDeVista("tareas", "tareas"), false);
 });
 
 test("en la carga inicial (sin Vista anterior) el foco no se mueve", () => {
-  assert.equal(focoDeVista(null, "tareas"), false);
+  assert.equal(enfocarTituloDeVista(null, "tareas"), false);
 });

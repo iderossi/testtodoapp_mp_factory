@@ -14,7 +14,7 @@ import { contarPendientes, textoContador, filtrar } from "./lista.js";
 import { rutaDesdeHash, tituloDeVista } from "./ruta.js";
 import {
   destinoDelFoco,
-  focoDeVista,
+  enfocarTituloDeVista,
   SIN_EDICION,
   siguienteSesion,
 } from "./interaccion.js";
@@ -94,9 +94,9 @@ export function montarUI(documento, despachar) {
       "page",
     );
     documento.title = tituloDeVista(vista);
-    const cambioDeVista = focoDeVista(vistaActual, vista);
+    const enfocarTitulo = enfocarTituloDeVista(vistaActual, vista);
     vistaActual = vista;
-    if (cambioDeVista) vistas[vista].querySelector("h1").focus();
+    if (enfocarTitulo) vistas[vista].querySelector("h1").focus();
   }
 
   // Todo el pie (contador, marcar todas, Filtros) se oculta con la Lista vacía.

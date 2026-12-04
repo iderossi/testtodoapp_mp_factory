@@ -15,7 +15,7 @@ export function destinoDelFoco({ visiblesAntes, visiblesDespues, afectada }) {
 
 // Indica si el foco va al título de la Vista nueva: sólo si cambió la Vista,
 // no al cambiar sólo el Filtro ni en la carga inicial (`vistaAnterior` null).
-export function focoDeVista(vistaAnterior, vistaNueva) {
+export function enfocarTituloDeVista(vistaAnterior, vistaNueva) {
   return vistaAnterior !== null && vistaAnterior !== vistaNueva;
 }
 
