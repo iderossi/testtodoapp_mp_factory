@@ -42,7 +42,85 @@ function crearItem(documento, tarea, despachar) {
   const texto = documento.createElement("span");
   texto.className = "texto-tarea";
   texto.textContent = tarea.texto;
+  // Enfocable para poder iniciar la edición con teclado (Enter o F2).
+  texto.tabIndex = 0;
+  texto.title = "Doble clic, Enter o F2 para editar";
+  const editar = () => entrarEnEdicion(documento, item, texto, tarea, despachar);
+  texto.addEventListener("dblclick", editar);
+  texto.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" || evento.key === "F2") {
+      evento.preventDefault();
+      editar();
+    }
+  });
 
-  item.append(texto);
+  const borrar = documento.createElement("button");
+  borrar.type = "button";
+  borrar.className = "borrar-tarea";
+  borrar.textContent = "×";
+  borrar.setAttribute("aria-label", `Borrar tarea: ${tarea.texto}`);
+  borrar.addEventListener("click", () => {
+    despachar({ tipo: "borrar", id: tarea.id });
+  });
+
+  item.append(texto, borrar);
   return item;
+}
+
+// Reemplaza el texto de la Tarea por un campo de edición con el foco.
+// Enter o blur guardan (vacío ⇒ se borra); Escape cancela y restaura.
+function entrarEnEdicion(documento, item, texto, tarea, despachar) {
+  const campo = documento.createElement("input");
+  campo.type = "text";
+  campo.className = "editar-tarea";
+  campo.value = tarea.texto;
+  campo.setAttribute("aria-label", `Editar tarea: ${tarea.texto}`);
+
+  // Evita que el blur que sigue a Enter/Escape (o al redibujar) actúe otra vez.
+  let terminado = false;
+
+  function guardar() {
+    if (terminado) return;
+    terminado = true;
+    despachar({ tipo: "editar", id: tarea.id, texto: campo.value });
+    // Si la acción no redibujó la Lista, salir igual del modo edición.
+    if (campo.isConnected) salir();
+    enfocarTarea(documento, tarea.id);
+  }
+
+  function cancelar() {
+    if (terminado) return;
+    terminado = true;
+    salir();
+    texto.focus();
+  }
+
+  function salir() {
+    item.classList.remove("editando");
+    campo.replaceWith(texto);
+  }
+
+  campo.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      guardar();
+    } else if (evento.key === "Escape") {
+      evento.preventDefault();
+      cancelar();
+    }
+  });
+  campo.addEventListener("blur", guardar);
+
+  item.classList.add("editando");
+  texto.replaceWith(campo);
+  campo.focus();
+  campo.setSelectionRange(campo.value.length, campo.value.length);
+}
+
+// Devuelve el foco al texto de la Tarea tras redibujar, si sigue existiendo.
+function enfocarTarea(documento, id) {
+  const item = [...documento.querySelectorAll("li.tarea")].find(
+    (li) => li.dataset.id === id,
+  );
+  item?.querySelector(".texto-tarea")?.focus();
 }
