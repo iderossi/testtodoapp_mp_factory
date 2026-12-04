@@ -3,7 +3,8 @@
 // (teclado-calculadora.js) a teclas de este módulo y dibuja `textoEnVisor`.
 //
 // Uso: `estado = pulsar(estado, tecla)`, desde `CALCULADORA_INICIAL`.
-// Teclas (cada una es un string de un carácter):
+// Teclas (cada una es un string de un carácter; las no-dígito, con nombre en
+// `TECLAS`):
 //   "0"…"9"            dígito
 //   "."                punto decimal
 //   "+" "−" "×" "÷"    operadores
@@ -17,14 +18,27 @@
 // después de =, un dígito empieza un número nuevo y un operador opera sobre
 // el resultado; = sin operación pendiente no hace nada; un solo punto por
 // número; la entrada tiene a lo sumo 12 dígitos (sin contar el 0 de
-// "0.…"); el resultado se redondea a
-// 12 cifras significativas; dividir por cero ⇒ "Error", del que sólo sale C.
+// "0.…"); el resultado se redondea a 12 cifras significativas; dividir por
+// cero ⇒ "Error", del que sólo sale C.
+
+// Teclas no-dígito, con nombre, para quien traduzca otras entradas a teclas
+// de este módulo (p.ej. teclado-calculadora.js).
+export const TECLAS = Object.freeze({
+  SUMAR: "+",
+  RESTAR: "−",
+  MULTIPLICAR: "×",
+  DIVIDIR: "÷",
+  IGUAL: "=",
+  PUNTO: ".",
+  BORRAR_TODO: "C",
+  BORRAR_ULTIMO: "⌫",
+});
 
 const OPERACIONES = {
-  "+": (a, b) => a + b,
-  "−": (a, b) => a - b,
-  "×": (a, b) => a * b,
-  "÷": (a, b) => a / b,
+  [TECLAS.SUMAR]: (a, b) => a + b,
+  [TECLAS.RESTAR]: (a, b) => a - b,
+  [TECLAS.MULTIPLICAR]: (a, b) => a * b,
+  [TECLAS.DIVIDIR]: (a, b) => a / b,
 };
 
 // Dígitos que entran en el visor: tope de la entrada y de las cifras
@@ -44,20 +58,20 @@ export const CALCULADORA_INICIAL = Object.freeze({
 });
 
 export function pulsar(estado, tecla) {
-  if (tecla === "C") return CALCULADORA_INICIAL;
+  if (tecla === TECLAS.BORRAR_TODO) return CALCULADORA_INICIAL;
   if (estado.error) return estado;
   if (/^[0-9]$/.test(tecla)) {
     if (cantidadDeDigitos(estado.entrada ?? "") >= MAXIMO_DE_DIGITOS) return estado;
     const entrada = estado.entrada === "0" ? tecla : (estado.entrada ?? "") + tecla;
     return { ...estado, entrada };
   }
-  if (tecla === ".") {
+  if (tecla === TECLAS.PUNTO) {
     if (estado.entrada?.includes(".")) return estado;
     return { ...estado, entrada: (estado.entrada ?? "0") + "." };
   }
   if (tecla in OPERACIONES) return resolver(estado, tecla);
-  if (tecla === "=") return resolver(estado, null);
-  if (tecla === "⌫") {
+  if (tecla === TECLAS.IGUAL) return resolver(estado, null);
+  if (tecla === TECLAS.BORRAR_ULTIMO) {
     // Sólo borra el número que se está ingresando, nunca un resultado.
     if (estado.entrada === null) return estado;
     return { ...estado, entrada: estado.entrada.slice(0, -1) || "0" };
