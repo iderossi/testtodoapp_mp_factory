@@ -1,6 +1,6 @@
 // Calculadora: máquina de estados de una calculadora de bolsillo. Funciones
-// puras, sin DOM. La Vista Calculadora traduce clics (y, más adelante, el
-// teclado físico) a teclas de este módulo y dibuja `textoEnPantalla`.
+// puras, sin DOM. La Vista Calculadora traduce clics y el teclado físico
+// (teclado-calculadora.js) a teclas de este módulo y dibuja `textoEnPantalla`.
 //
 // Uso: `estado = pulsar(estado, tecla)`, desde `CALCULADORA_INICIAL`.
 // Teclas (cada una es un string de un carácter):

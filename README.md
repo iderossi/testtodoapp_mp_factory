@@ -10,6 +10,7 @@ Todo app de una sola página hecha con HTML, CSS y JavaScript vanilla (ES module
 - **Filtro** de las **Tareas** (Todas, Pendientes, Completadas) guardado en el hash de la URL (`#/`, `#/pendientes`, `#/completadas`): sobrevive a recargar y responde a atrás/adelante. Un hash desconocido equivale a "todas".
 - Botón "Borrar completadas", visible sólo si hay alguna **Tarea** **Completada**.
 - **Calculadora** de bolsillo con botones (dígitos, punto, + − × ÷, =, C y ⌫): cada operación se resuelve al ingresar el siguiente operador, sin precedencia (`2 + 3 × 4` = 20). Entrada de hasta 12 dígitos, resultado redondeado a 12 cifras significativas (notación exponencial si no entra) y "Error" al dividir por cero, del que sólo sale C. El estado se mantiene al cambiar de **Vista**, pero no se guarda al recargar.
+- Teclado físico en la **Calculadora** (sólo con esa **Vista** activa): dígitos y `.`, `+ - * /` como operadores, Enter o `=` para el resultado, Escape para C y Backspace para ⌫. Las teclas con Ctrl, Meta o Alt quedan para los atajos del navegador, y Enter sobre un botón o enlace con foco hace sólo su acción nativa (el botón 7 con foco + Enter ingresa 7, no da el resultado).
 
 ## Levantar la app
 
@@ -29,7 +30,7 @@ Requiere Node (sin `npm install`). Desde la raíz del repo:
 node --test
 ```
 
-Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`), la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso) y el módulo de la Calculadora (`src/calculadora.js`: secuencia de teclas ⇒ texto en pantalla). Los adapters DOM (`src/ui.js` y `src/ui-calculadora.js`) se prueban a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
+Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`), la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso), el módulo de la Calculadora (`src/calculadora.js`: secuencia de teclas ⇒ texto en pantalla) y su teclado físico (`src/teclado-calculadora.js`: evento de teclado ⇒ tecla de la Calculadora). Los adapters DOM (`src/ui.js` y `src/ui-calculadora.js`) se prueban a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
 
 ## Pruebas manuales
 
@@ -47,6 +48,10 @@ Para cada PR que toque `src/ui.js` o `src/ui-calculadora.js`, en el navegador y 
 - [ ] Con Tab y Enter/Espacio sobre los botones de la **Calculadora**, hacer `2 + 3 × 4 =`: la pantalla muestra 20 y el lector de pantalla lo anuncia (región `aria-live`). Los botones se leen con su label ("dividir", "borrar todo", "borrar último", "punto decimal", …).
 - [ ] Dividir por cero: la pantalla muestra "Error"; sólo C la vuelve a 0.
 - [ ] Hacer una cuenta, ir a Tareas y volver a la **Calculadora**: la pantalla sigue igual. Recargar la vuelve a 0.
+- [ ] En la **Calculadora**, con el foco en el título (recién llegado por el **Menú**), teclear `12.5*2-1=`: la pantalla muestra 24; `9/3` y Enter muestra 3. Backspace borra el último dígito y Escape vuelve a 0. `/` no abre la búsqueda rápida del navegador.
+- [ ] En la **Calculadora**, poner el foco en el botón 7 con Tab y apretar Enter: ingresa un solo 7 (no da el resultado). Enter sobre un enlace del **Menú** sólo cambia de **Vista**.
+- [ ] Ctrl/Cmd + `+`, `-` o `0` siguen haciendo zoom en la **Calculadora**, sin tocar la pantalla.
+- [ ] En Tareas, escribir `1+2=` y usar Backspace/Escape en el campo de nueva **Tarea**: se escribe normal y la **Calculadora** no cambia.
 
 ## Estructura
 
@@ -55,7 +60,8 @@ Para cada PR que toque `src/ui.js` o `src/ui-calculadora.js`, en el navegador y 
 - `src/ruta.js` — traduce el hash a la Vista activa y su Filtro, y da el título de cada Vista: funciones puras, sin DOM.
 - `src/interaccion.js` — política de interacción de la UI (destino del foco, sesión de edición, foco de Vista): funciones puras, sin DOM.
 - `src/calculadora.js` — módulo de la Calculadora: máquina de estados `pulsar(estado, tecla)` y `textoEnPantalla(estado)`, funciones puras, sin DOM.
-- `src/ui-calculadora.js` — adapter DOM de la Vista Calculadora: guarda su estado en memoria, traduce los botones a teclas y dibuja la pantalla.
+- `src/teclado-calculadora.js` — traduce una tecla física a una tecla de la Calculadora (o ninguna) según la Vista activa, los modificadores y el foco: función pura, sin DOM.
+- `src/ui-calculadora.js` — adapter DOM de la Vista Calculadora: guarda su estado en memoria, traduce los botones y el teclado físico a teclas y dibuja la pantalla.
 - `src/almacen.js` — adaptador de `localStorage` (clave `todoapp.lista`).
 - `src/ui.js` — render de la Vista activa y de la Lista (según el Filtro del hash) y eventos del DOM: adapter que despacha acciones y aplica las decisiones de `src/interaccion.js`.
 - `src/app.js` — arranque: carga, aplica acciones, guarda y redibuja; monta la Calculadora.
