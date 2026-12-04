@@ -4,9 +4,10 @@ Todo app de una sola página hecha con HTML, CSS y JavaScript vanilla (ES module
 
 ## Qué hace
 
+- **Menú** con dos **Vistas**: Tareas (`#/`) y Acerca de (`#/acerca-de`). Se navega con Tab y Enter; al cambiar de **Vista** el foco va a su título y cambia el título del documento.
 - Agregar **Tareas**, marcarlas como **Completadas** (una o todas), editarlas y borrarlas.
 - Contador de **Tareas** **Pendientes**.
-- **Filtro** de la vista (Todas, Pendientes, Completadas) guardado en el hash de la URL (`#/`, `#/pendientes`, `#/completadas`): sobrevive a recargar y responde a atrás/adelante. Un hash desconocido equivale a "todas".
+- **Filtro** de las **Tareas** (Todas, Pendientes, Completadas) guardado en el hash de la URL (`#/`, `#/pendientes`, `#/completadas`): sobrevive a recargar y responde a atrás/adelante. Un hash desconocido equivale a "todas".
 - Botón "Borrar completadas", visible sólo si hay alguna **Tarea** **Completada**.
 
 ## Levantar la app
@@ -27,13 +28,14 @@ Requiere Node (sin `npm install`). Desde la raíz del repo:
 node --test
 ```
 
-Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`). La UI se prueba a mano.
+Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`) y la ruta del hash (`src/ruta.js`). La UI se prueba a mano.
 
 ## Estructura
 
 - `index.html`, `styles.css` — página y estilos.
 - `src/lista.js` — módulo de la Lista: funciones puras, sin DOM.
+- `src/ruta.js` — traduce el hash a la Vista activa y su Filtro, y da el título de cada Vista: funciones puras, sin DOM.
 - `src/almacen.js` — adaptador de `localStorage` (clave `todoapp.lista`).
-- `src/ui.js` — render de la Lista (según el Filtro del hash) y eventos del DOM (despacha acciones).
+- `src/ui.js` — render de la Vista activa y de la Lista (según el Filtro del hash) y eventos del DOM (despacha acciones).
 - `src/app.js` — arranque: carga, aplica acciones, guarda y redibuja.
 - `test/` — tests con `node --test`.
