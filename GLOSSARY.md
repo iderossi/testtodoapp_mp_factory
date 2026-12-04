@@ -21,7 +21,7 @@ El conjunto de todas las **Tareas** que la persona tiene guardadas en su navegad
 _Avoid_: Tablero, proyecto
 
 **Filtro**:
-La vista de la **Lista** que se muestra: todas, solo **Pendientes** o solo **Completadas**.
+Qué **Tareas** de la **Lista** se muestran: todas, solo **Pendientes** o solo **Completadas**.
 _Avoid_: Pestaña, categoría
 
 **Vista**:
