@@ -2,17 +2,24 @@
 // a la Vista activa y su Filtro. Funciones puras, sin DOM.
 
 // "#/acerca-de" ⇒ { vista: "acerca-de", filtro: "todas" },
+// "#/calculadora" ⇒ { vista: "calculadora", filtro: "todas" },
 // "#/pendientes" ⇒ { vista: "tareas", filtro: "pendientes" },
 // "#/completadas" ⇒ { vista: "tareas", filtro: "completadas" },
 // cualquier otro ("#/", vacío o desconocido) ⇒ { vista: "tareas", filtro: "todas" }.
 export function rutaDesdeHash(hash) {
   if (hash === "#/acerca-de") return { vista: "acerca-de", filtro: "todas" };
+  if (hash === "#/calculadora") return { vista: "calculadora", filtro: "todas" };
   if (hash === "#/pendientes") return { vista: "tareas", filtro: "pendientes" };
   if (hash === "#/completadas") return { vista: "tareas", filtro: "completadas" };
   return { vista: "tareas", filtro: "todas" };
 }
 
+const TITULOS = {
+  "acerca-de": "Acerca de — Tareas",
+  calculadora: "Calculadora — Tareas",
+};
+
 // Título del documento para cada Vista, para que se anuncie al cambiarla.
 export function tituloDeVista(vista) {
-  return vista === "acerca-de" ? "Acerca de — Tareas" : "Tareas";
+  return TITULOS[vista] ?? "Tareas";
 }
