@@ -7,8 +7,6 @@ import { CALCULADORA_INICIAL, pulsar, textoEnVisor } from "./calculadora.js";
 import { rutaDesdeHash } from "./ruta.js";
 import { teclaDesdeEvento } from "./teclado-calculadora.js";
 
-// Monta la Calculadora sobre el documento y devuelve `{ pulsar }`, que
-// recibe una tecla de calculadora.js (para traducir también otras entradas).
 export function montarCalculadora(documento) {
   const ventana = documento.defaultView;
   const visor = documento.querySelector("#visor-calculadora");
@@ -44,5 +42,4 @@ export function montarCalculadora(documento) {
   }
 
   visor.textContent = textoEnVisor(estado);
-  return { pulsar: pulsarTecla };
 }
