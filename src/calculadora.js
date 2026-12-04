@@ -1,6 +1,6 @@
 // Calculadora: máquina de estados de una calculadora de bolsillo. Funciones
 // puras, sin DOM. La Vista Calculadora traduce clics y el teclado físico
-// (teclado-calculadora.js) a teclas de este módulo y dibuja `textoEnPantalla`.
+// (teclado-calculadora.js) a teclas de este módulo y dibuja `textoEnVisor`.
 //
 // Uso: `estado = pulsar(estado, tecla)`, desde `CALCULADORA_INICIAL`.
 // Teclas (cada una es un string de un carácter):
@@ -27,7 +27,7 @@ const OPERACIONES = {
   "÷": (a, b) => a / b,
 };
 
-// Dígitos que entran en la pantalla: tope de la entrada y de las cifras
+// Dígitos que entran en el visor: tope de la entrada y de las cifras
 // significativas de un resultado.
 const MAXIMO_DE_DIGITOS = 12;
 
@@ -67,7 +67,7 @@ export function pulsar(estado, tecla) {
 
 // Texto a mostrar: "Error", el número que se está ingresando tal cual se
 // tecleó ("0.", "1.50") o el último resultado.
-export function textoEnPantalla(estado) {
+export function textoEnVisor(estado) {
   if (estado.error) return "Error";
   return estado.entrada ?? formatear(estado.acumulado ?? 0);
 }
