@@ -56,3 +56,10 @@ test("deserializar devuelve una Lista vacía si el formato es inesperado", () =>
   assert.deepEqual(deserializar('[{"id":"a","texto":"x","completada":"no"}]'), []);
   assert.deepEqual(deserializar('[null]'), []);
 });
+
+test("deserializar devuelve una Lista vacía si dos Tareas comparten id", () => {
+  const repetido =
+    '[{"id":"a","texto":"comprar pan","completada":false},' +
+    '{"id":"a","texto":"pagar luz","completada":true}]';
+  assert.deepEqual(deserializar(repetido), []);
+});
