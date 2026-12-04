@@ -1,37 +1,44 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alternarTarea, marcarTodas, contarPendientes, textoContador } from "../src/lista.js";
+import { aplicar, contarPendientes, textoContador } from "../src/lista.js";
 
 const pendiente = (id, texto = id) => ({ id, texto, completada: false });
 const completada = (id, texto = id) => ({ id, texto, completada: true });
+const alternar = (id) => ({ tipo: "alternar", id });
+const marcarTodas = { tipo: "marcarTodas" };
 
-test("alternarTarea marca como Completada una Tarea Pendiente y la vuelve a Pendiente", () => {
+test("aplicar \"alternar\" marca como Completada una Tarea Pendiente y la vuelve a Pendiente", () => {
   const lista = [pendiente("a", "comprar pan"), pendiente("b", "pagar luz")];
-  const una = alternarTarea(lista, "a");
+  const una = aplicar(lista, alternar("a"));
   assert.deepEqual(una, [completada("a", "comprar pan"), pendiente("b", "pagar luz")]);
-  assert.deepEqual(alternarTarea(una, "a"), lista);
+  assert.deepEqual(aplicar(una, alternar("a")), lista);
 });
 
-test("alternarTarea no modifica la Lista original", () => {
+test("aplicar \"alternar\" no modifica la Lista original", () => {
   const lista = [pendiente("a")];
-  alternarTarea(lista, "a");
+  aplicar(lista, alternar("a"));
   assert.deepEqual(lista, [pendiente("a")]);
 });
 
-test("alternarTarea con un id que no existe devuelve la misma Lista", () => {
+test("aplicar \"alternar\" con un id que no existe devuelve la misma Lista", () => {
   const lista = [pendiente("a")];
-  assert.equal(alternarTarea(lista, "zzz"), lista);
+  assert.equal(aplicar(lista, alternar("zzz")), lista);
 });
 
-test("marcarTodas completa todas las Tareas si alguna está Pendiente", () => {
+test("aplicar \"marcarTodas\" completa todas las Tareas si alguna está Pendiente", () => {
   const lista = [completada("a"), pendiente("b"), pendiente("c")];
-  assert.deepEqual(marcarTodas(lista), [completada("a"), completada("b"), completada("c")]);
+  assert.deepEqual(aplicar(lista, marcarTodas), [completada("a"), completada("b"), completada("c")]);
   assert.deepEqual(lista, [completada("a"), pendiente("b"), pendiente("c")]);
 });
 
-test("marcarTodas vuelve todas a Pendiente si todas están Completadas", () => {
+test("aplicar \"marcarTodas\" vuelve todas a Pendiente si todas están Completadas", () => {
   const lista = [completada("a"), completada("b")];
-  assert.deepEqual(marcarTodas(lista), [pendiente("a"), pendiente("b")]);
+  assert.deepEqual(aplicar(lista, marcarTodas), [pendiente("a"), pendiente("b")]);
+});
+
+test("aplicar \"marcarTodas\" sobre una Lista vacía devuelve la misma Lista", () => {
+  const vacia = [];
+  assert.equal(aplicar(vacia, marcarTodas), vacia);
 });
 
 test("contarPendientes cuenta sólo las Tareas Pendientes", () => {
