@@ -88,7 +88,7 @@ test("Escape con una edición abierta la cancela, sin guardar", () => {
   assert.deepEqual(
     efectos(
       { tipo: "abrir", id: "a" },
-      { tipo: "escape", id: "a", texto: "comprar pan" },
+      { tipo: "escape", id: "a" },
     ),
     [{ tipo: "cancelar", id: "a" }],
   );
@@ -119,7 +119,7 @@ test("el blur que llega después de Escape no guarda", () => {
   assert.deepEqual(
     efectos(
       { tipo: "abrir", id: "a" },
-      { tipo: "escape", id: "a", texto: "comprar pan" },
+      { tipo: "escape", id: "a" },
       { tipo: "blur", id: "a", texto: "comprar pan" },
     ),
     [{ tipo: "cancelar", id: "a" }],
@@ -162,6 +162,28 @@ test("un blur tardío del campo de la edición anterior no guarda la nueva", () 
       { tipo: "blur", id: "a", texto: "comprar pan" },
     ),
     [{ tipo: "guardar", id: "a", texto: "comprar pan" }],
+  );
+});
+
+test("sin campo de edición en pantalla (texto undefined), cerrar la sesión no guarda", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "cambioDeHash", texto: undefined },
+      { tipo: "blur", id: "a", texto: "comprar pan" },
+    ),
+    [],
+  );
+});
+
+test("abrir otra edición sin campo de la anterior en pantalla no guarda la anterior", () => {
+  assert.deepEqual(
+    efectos(
+      { tipo: "abrir", id: "a" },
+      { tipo: "abrir", id: "b", texto: undefined },
+      { tipo: "enter", id: "b", texto: "pagar luz" },
+    ),
+    [{ tipo: "guardar", id: "b", texto: "pagar luz" }],
   );
 });
 
