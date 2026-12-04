@@ -1,0 +1,25 @@
+# Todo app
+
+Aplicación web para anotar cosas por hacer y marcar cuáles ya se hicieron. Corre entera en el navegador de una persona.
+
+## Language
+
+**Tarea**:
+Una cosa por hacer, descrita por un texto corto, que está **Pendiente** o **Completada**.
+_Avoid_: Todo, ítem, nota
+
+**Pendiente**:
+Estado de una **Tarea** que todavía no se hizo. Toda **Tarea** nace pendiente.
+_Avoid_: Activa, abierta
+
+**Completada**:
+Estado de una **Tarea** que ya se hizo. Una **Tarea** completada se puede volver a marcar como **Pendiente**.
+_Avoid_: Hecha, terminada, cerrada
+
+**Lista**:
+El conjunto de todas las **Tareas** que la persona tiene guardadas en su navegador.
+_Avoid_: Tablero, proyecto
+
+**Filtro**:
+La vista de la **Lista** que se muestra: todas, solo **Pendientes** o solo **Completadas**.
+_Avoid_: Pestaña, categoría
