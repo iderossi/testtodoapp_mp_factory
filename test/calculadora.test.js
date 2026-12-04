@@ -53,7 +53,7 @@ test("el punto decimal arma números con decimales", () => {
 
 test("el punto decimal no se ingresa dos veces en el mismo número", () => {
   assert.equal(pantallaTras("1.2.3"), "1.23");
-  assert.equal(pantallaTras("1..5+1=", ), "2.5");
+  assert.equal(pantallaTras("1..5+1="), "2.5");
 });
 
 test("los ceros a la izquierda no se acumulan", () => {
@@ -98,6 +98,18 @@ test("en Error sólo C hace algo: dígitos, punto, operadores, = y ⌫ no salen"
 test("C sale del Error y la Calculadora vuelve a operar", () => {
   assert.equal(pantallaTras("5÷0=C"), "0");
   assert.equal(pantallaTras("5÷0=C2+3="), "5");
+});
+
+test("un resultado demasiado grande (no finito) muestra Error, del que sólo sale C", () => {
+  const desborde = "999999999999" + "×999999999999".repeat(26);
+  assert.equal(pantallaTras(desborde + "="), "Error");
+  assert.equal(pantallaTras(desborde + "=7+1=⌫"), "Error");
+  assert.equal(pantallaTras(desborde + "=C2+3="), "5");
+});
+
+test("= justo después de un operador lo descarta y deja el número", () => {
+  assert.equal(pantallaTras("2+="), "2");
+  assert.equal(pantallaTras("2+=3="), "3");
 });
 
 test("la entrada se limita a 12 dígitos", () => {

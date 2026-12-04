@@ -10,6 +10,7 @@ Todo app de una sola página hecha con HTML, CSS y JavaScript vanilla (ES module
 - **Filtro** de las **Tareas** (Todas, Pendientes, Completadas) guardado en el hash de la URL (`#/`, `#/pendientes`, `#/completadas`): sobrevive a recargar y responde a atrás/adelante. Un hash desconocido equivale a "todas".
 - Botón "Borrar completadas", visible sólo si hay alguna **Tarea** **Completada**.
 - **Calculadora** de bolsillo con botones (dígitos, punto, + − × ÷, =, C y ⌫): cada operación se resuelve al ingresar el siguiente operador, sin precedencia (`2 + 3 × 4` = 20). Entrada de hasta 12 dígitos, resultado redondeado a 12 cifras significativas (notación exponencial si no entra) y "Error" al dividir por cero, del que sólo sale C. El estado se mantiene al cambiar de **Vista**, pero no se guarda al recargar.
+  Casos borde: un resultado demasiado grande (overflow) también da "Error"; ⌫ sólo borra el número que se está ingresando, nunca un resultado; y `2 + =` descarta el operador y muestra 2.
 - Teclado físico en la **Calculadora** (sólo con esa **Vista** activa): dígitos y `.`, `+ - * /` como operadores, Enter o `=` para el resultado, Escape para C y Backspace para ⌫. Las teclas con Ctrl, Meta o Alt quedan para los atajos del navegador, y Enter sobre un botón o enlace con foco hace sólo su acción nativa (el botón 7 con foco + Enter ingresa 7, no da el resultado).
 
 ## Levantar la app
