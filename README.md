@@ -4,11 +4,12 @@ Todo app de una sola página hecha con HTML, CSS y JavaScript vanilla (ES module
 
 ## Qué hace
 
-- **Menú** con dos **Vistas**: Tareas (`#/`) y Acerca de (`#/acerca-de`). Se navega con Tab y Enter; al cambiar de **Vista** el foco va a su título y cambia el título del documento.
+- **Menú** con tres **Vistas**: Tareas (`#/`), Calculadora (`#/calculadora`) y Acerca de (`#/acerca-de`). Se navega con Tab y Enter; al cambiar de **Vista** el foco va a su título y cambia el título del documento.
 - Agregar **Tareas**, marcarlas como **Completadas** (una o todas), editarlas y borrarlas.
 - Contador de **Tareas** **Pendientes**.
 - **Filtro** de las **Tareas** (Todas, Pendientes, Completadas) guardado en el hash de la URL (`#/`, `#/pendientes`, `#/completadas`): sobrevive a recargar y responde a atrás/adelante. Un hash desconocido equivale a "todas".
 - Botón "Borrar completadas", visible sólo si hay alguna **Tarea** **Completada**.
+- **Calculadora** de bolsillo con botones (dígitos, punto, + − × ÷, =, C y ⌫): cada operación se resuelve al ingresar el siguiente operador, sin precedencia (`2 + 3 × 4` = 20). Entrada de hasta 12 dígitos, resultado redondeado a 12 cifras significativas (notación exponencial si no entra) y "Error" al dividir por cero, del que sólo sale C. El estado se mantiene al cambiar de **Vista**, pero no se guarda al recargar.
 
 ## Levantar la app
 
@@ -28,11 +29,11 @@ Requiere Node (sin `npm install`). Desde la raíz del repo:
 node --test
 ```
 
-Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`) y la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso). El adapter DOM (`src/ui.js`) se prueba a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
+Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`), la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso) y el módulo de la Calculadora (`src/calculadora.js`: secuencia de teclas ⇒ texto en pantalla). Los adapters DOM (`src/ui.js` y `src/ui-calculadora.js`) se prueban a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
 
 ## Pruebas manuales
 
-Para cada PR que toque `src/ui.js`, en el navegador y sólo con teclado:
+Para cada PR que toque `src/ui.js` o `src/ui-calculadora.js`, en el navegador y sólo con teclado:
 
 - [ ] Alternar una **Tarea** con Espacio: el foco queda en su checkbox; con el **Filtro** Pendientes, pasa a la siguiente visible (o la anterior, o el campo de nueva **Tarea**).
 - [ ] Borrar una **Tarea** (primera, del medio, última, única): el foco va a la siguiente, si no a la anterior, si no al campo de nueva **Tarea**.
@@ -42,6 +43,10 @@ Para cada PR que toque `src/ui.js`, en el navegador y sólo con teclado:
 - [ ] Con una edición abierta, cambiar de **Filtro** (atrás/adelante o el enlace): la edición se guarda y el foco no va al título.
 - [ ] Con una edición abierta, cambiar de **Vista**: la edición se guarda y el foco va al título de la nueva **Vista**.
 - [ ] Con una edición abierta, abrir la edición de otra **Tarea** (doble clic): la anterior se guarda primero.
+- [ ] Elegir "Calculadora" en el **Menú** (está entre Tareas y Acerca de): la URL pasa a `#/calculadora`, el enlace queda con `aria-current="page"`, el título del documento es "Calculadora — Tareas" y el foco va al título de la **Vista**. Recargar mantiene la **Vista**; atrás y adelante funcionan.
+- [ ] Con Tab y Enter/Espacio sobre los botones de la **Calculadora**, hacer `2 + 3 × 4 =`: la pantalla muestra 20 y el lector de pantalla lo anuncia (región `aria-live`). Los botones se leen con su label ("dividir", "borrar todo", "borrar último", "punto decimal", …).
+- [ ] Dividir por cero: la pantalla muestra "Error"; sólo C la vuelve a 0.
+- [ ] Hacer una cuenta, ir a Tareas y volver a la **Calculadora**: la pantalla sigue igual. Recargar la vuelve a 0.
 
 ## Estructura
 
@@ -49,7 +54,9 @@ Para cada PR que toque `src/ui.js`, en el navegador y sólo con teclado:
 - `src/lista.js` — módulo de la Lista: funciones puras, sin DOM.
 - `src/ruta.js` — traduce el hash a la Vista activa y su Filtro, y da el título de cada Vista: funciones puras, sin DOM.
 - `src/interaccion.js` — política de interacción de la UI (destino del foco, sesión de edición, foco de Vista): funciones puras, sin DOM.
+- `src/calculadora.js` — módulo de la Calculadora: máquina de estados `pulsar(estado, tecla)` y `textoEnPantalla(estado)`, funciones puras, sin DOM.
+- `src/ui-calculadora.js` — adapter DOM de la Vista Calculadora: guarda su estado en memoria, traduce los botones a teclas y dibuja la pantalla.
 - `src/almacen.js` — adaptador de `localStorage` (clave `todoapp.lista`).
 - `src/ui.js` — render de la Vista activa y de la Lista (según el Filtro del hash) y eventos del DOM: adapter que despacha acciones y aplica las decisiones de `src/interaccion.js`.
-- `src/app.js` — arranque: carga, aplica acciones, guarda y redibuja.
+- `src/app.js` — arranque: carga, aplica acciones, guarda y redibuja; monta la Calculadora.
 - `test/` — tests con `node --test`.

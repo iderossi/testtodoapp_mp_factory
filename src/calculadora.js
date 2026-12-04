@@ -6,7 +6,7 @@
 // Teclas (cada una es un string de un carácter):
 //   "0"…"9"            dígito
 //   "."                punto decimal
-//   "+" "−" "×" "÷"    operadores (TECLAS_DE_OPERADOR)
+//   "+" "−" "×" "÷"    operadores
 //   "="                igual
 //   "C"                borrar todo
 //   "⌫"                borrar último
@@ -25,8 +25,6 @@ const OPERACIONES = {
   "×": (a, b) => a * b,
   "÷": (a, b) => a / b,
 };
-
-export const TECLAS_DE_OPERADOR = Object.freeze(Object.keys(OPERACIONES));
 
 // Dígitos que entran en la pantalla: tope de la entrada y de las cifras
 // significativas de un resultado.

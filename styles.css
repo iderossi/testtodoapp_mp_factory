@@ -97,6 +97,67 @@ body {
   outline-offset: 2px;
 }
 
+.pantalla-calculadora {
+  display: block;
+  max-width: 20rem;
+  margin: 0 auto 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* 4 columnas: "=" ocupa dos filas y "0" dos columnas. */
+.teclas-calculadora {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  max-width: 20rem;
+  margin: 0 auto;
+}
+
+.teclas-calculadora button {
+  padding: 0.75rem 0;
+  font: inherit;
+  font-size: 1.5rem;
+  color: #222;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.teclas-calculadora button:hover {
+  background: #eee;
+}
+
+.teclas-calculadora .operador {
+  color: #1e3a8a;
+}
+
+.teclas-calculadora .igual {
+  grid-row: span 2;
+  color: #fff;
+  background: #1e3a8a;
+}
+
+.teclas-calculadora .igual:hover {
+  background: #1e40af;
+}
+
+.teclas-calculadora .cero {
+  grid-column: span 2;
+}
+
+.teclas-calculadora button:focus-visible {
+  outline: 2px solid #b83f45;
+  outline-offset: 2px;
+}
+
 h1 {
   font-weight: 300;
   text-align: center;
