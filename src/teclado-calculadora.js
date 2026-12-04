@@ -14,26 +14,29 @@
 // y se deja su activación nativa (el clic del botón con foco, o seguir el
 // enlace). Así Enter sobre el botón 7 ingresa 7, no 7 y =.
 
+import { TECLAS } from "./calculadora.js";
+import { VISTA_CALCULADORA } from "./ruta.js";
+
 // `key` del evento de teclado ⇒ tecla de calculadora.js (además de los
 // dígitos y el punto, que son iguales).
-const TECLAS = new Map([
-  ["+", "+"],
-  ["-", "−"],
-  ["*", "×"],
-  ["/", "÷"],
-  ["=", "="],
-  ["Enter", "="],
-  ["Escape", "C"],
-  ["Backspace", "⌫"],
+const TECLAS_FISICAS = new Map([
+  ["+", TECLAS.SUMAR],
+  ["-", TECLAS.RESTAR],
+  ["*", TECLAS.MULTIPLICAR],
+  ["/", TECLAS.DIVIDIR],
+  ["=", TECLAS.IGUAL],
+  ["Enter", TECLAS.IGUAL],
+  ["Escape", TECLAS.BORRAR_TODO],
+  ["Backspace", TECLAS.BORRAR_ULTIMO],
 ]);
 
 export function teclaDesdeEvento({ key, ctrlKey, metaKey, altKey }, { vista, foco }) {
   // Fuera de la Vista Calculadora el teclado es de esa Vista (p.ej. el campo
   // de nueva Tarea).
-  if (vista !== "calculadora") return null;
+  if (vista !== VISTA_CALCULADORA) return null;
   // Con Ctrl/Meta/Alt es un atajo (del navegador o del sistema): no se toca.
   if (ctrlKey || metaKey || altKey) return null;
   if (key === "Enter" && foco === "activable") return null;
   if (/^[0-9.]$/.test(key)) return key;
-  return TECLAS.get(key) ?? null;
+  return TECLAS_FISICAS.get(key) ?? null;
 }

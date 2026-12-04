@@ -97,7 +97,7 @@ body {
   outline-offset: 2px;
 }
 
-.pantalla-calculadora {
+.visor-calculadora {
   display: block;
   max-width: 20rem;
   margin: 0 auto 0.75rem;

@@ -1,17 +1,15 @@
 // UI de la Vista Calculadora: adapter fino sobre el DOM (ver ADR 0001).
 // Guarda el estado en memoria (sobrevive a cambiar de Vista, no a recargar),
 // traduce cada botón y cada tecla física (teclado-calculadora.js) a su tecla
-// de calculadora.js y dibuja la pantalla.
+// de calculadora.js y dibuja el visor.
 
-import { CALCULADORA_INICIAL, pulsar, textoEnPantalla } from "./calculadora.js";
+import { CALCULADORA_INICIAL, pulsar, textoEnVisor } from "./calculadora.js";
 import { rutaDesdeHash } from "./ruta.js";
 import { teclaDesdeEvento } from "./teclado-calculadora.js";
 
-// Monta la Calculadora sobre el documento y devuelve `{ pulsar }`, que
-// recibe una tecla de calculadora.js (para traducir también otras entradas).
 export function montarCalculadora(documento) {
   const ventana = documento.defaultView;
-  const pantalla = documento.querySelector("#pantalla-calculadora");
+  const visor = documento.querySelector("#visor-calculadora");
   const teclas = documento.querySelector("#teclas-calculadora");
   let estado = CALCULADORA_INICIAL;
 
@@ -39,10 +37,9 @@ export function montarCalculadora(documento) {
     if (nuevo === estado) return;
     estado = nuevo;
     // Sólo se reescribe si cambia, para no repetir el anuncio aria-live.
-    const texto = textoEnPantalla(estado);
-    if (pantalla.textContent !== texto) pantalla.textContent = texto;
+    const texto = textoEnVisor(estado);
+    if (visor.textContent !== texto) visor.textContent = texto;
   }
 
-  pantalla.textContent = textoEnPantalla(estado);
-  return { pulsar: pulsarTecla };
+  visor.textContent = textoEnVisor(estado);
 }

@@ -12,7 +12,7 @@
 // del hash. El contenido de la Calculadora lo maneja ui-calculadora.js.
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
-import { rutaDesdeHash, tituloDeVista } from "./ruta.js";
+import { VISTA_CALCULADORA, rutaDesdeHash, tituloDeVista } from "./ruta.js";
 import {
   destinoDelFoco,
   enfocarTituloDeVista,
@@ -35,7 +35,7 @@ export function montarUI(documento, despachar) {
   const enlacesMenu = [...documento.querySelectorAll(".menu [data-vista]")];
   const vistas = {
     tareas: documento.querySelector("#vista-tareas"),
-    calculadora: documento.querySelector("#vista-calculadora"),
+    [VISTA_CALCULADORA]: documento.querySelector("#vista-calculadora"),
     "acerca-de": documento.querySelector("#vista-acerca-de"),
   };
 
