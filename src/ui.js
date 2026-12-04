@@ -12,6 +12,7 @@
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
 import { rutaDesdeHash, tituloDeVista } from "./ruta.js";
+import { destinoDelFoco } from "./interaccion.js";
 
 // Monta la UI sobre el documento y devuelve `{ render }`.
 export function montarUI(documento, despachar) {
@@ -121,24 +122,23 @@ export function montarUI(documento, despachar) {
   }
 
   // Despacha una acción sobre la Tarea `accion.id` y, tras redibujar, deja
-  // el foco en el control `selector` de esa Tarea si sigue visible; si no
-  // (se borró o el Filtro activo la oculta), en el de la Tarea visible
-  // siguiente o, si no hay, la anterior; si no queda ninguna, en el campo
-  // de nueva Tarea.
+  // el foco en el control `selector` de la Tarea que decide `destinoDelFoco`
+  // o, si no hay ninguna, en el campo de nueva Tarea.
   function despacharEnTarea(accion, selector) {
-    const idsAntes = [...ulTareas.children].map((li) => li.dataset.id);
-    const posicion = idsAntes.indexOf(accion.id);
+    const visiblesAntes = idsVisibles();
     despachar(accion);
-    const candidatos = [
-      accion.id,
-      ...idsAntes.slice(posicion + 1),
-      ...idsAntes.slice(0, Math.max(posicion, 0)).reverse(),
-    ];
-    const visibles = new Map(
-      [...ulTareas.children].map((li) => [li.dataset.id, li]),
-    );
-    const destino = candidatos.map((id) => visibles.get(id)).find(Boolean);
-    (destino?.querySelector(selector) ?? campoNueva).focus();
+    const destino = destinoDelFoco({
+      visiblesAntes,
+      visiblesDespues: idsVisibles(),
+      afectada: accion.id,
+    });
+    const li = [...ulTareas.children].find((li) => li.dataset.id === destino);
+    (li?.querySelector(selector) ?? campoNueva).focus();
+  }
+
+  // Ids de las Tareas dibujadas, en orden.
+  function idsVisibles() {
+    return [...ulTareas.children].map((li) => li.dataset.id);
   }
 
   // Crea el <li> de una Tarea.
