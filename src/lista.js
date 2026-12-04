@@ -39,3 +39,29 @@ function esTarea(valor) {
     typeof valor.completada === "boolean"
   );
 }
+
+// Alterna una Tarea entre Pendiente y Completada.
+// Si no hay ninguna Tarea con ese id, devuelve la misma Lista.
+export function alternarTarea(lista, id) {
+  if (!lista.some((tarea) => tarea.id === id)) return lista;
+  return lista.map((tarea) =>
+    tarea.id === id ? { ...tarea, completada: !tarea.completada } : tarea,
+  );
+}
+
+// Si alguna Tarea está Pendiente, completa todas; si todas están
+// Completadas, las vuelve a Pendiente.
+export function marcarTodas(lista) {
+  const completar = lista.some((tarea) => !tarea.completada);
+  return lista.map((tarea) => ({ ...tarea, completada: completar }));
+}
+
+// Cuántas Tareas de la Lista están Pendientes.
+export function contarPendientes(lista) {
+  return lista.filter((tarea) => !tarea.completada).length;
+}
+
+// Texto del contador: "1 tarea pendiente" / "N tareas pendientes".
+export function textoContador(pendientes) {
+  return pendientes === 1 ? "1 tarea pendiente" : `${pendientes} tareas pendientes`;
+}

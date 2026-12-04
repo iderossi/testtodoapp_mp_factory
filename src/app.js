@@ -1,5 +1,5 @@
 // Arranque de la app: carga la Lista, la dibuja y la guarda tras cada cambio.
-import { agregarTarea } from "./lista.js";
+import { agregarTarea, alternarTarea, marcarTodas } from "./lista.js";
 import { cargar, guardar } from "./almacen.js";
 import { montarUI } from "./ui.js";
 
@@ -7,6 +7,8 @@ import { montarUI } from "./ui.js";
 // (lista, accion) => nuevaLista
 const ACCIONES = {
   agregar: (lista, { texto }) => agregarTarea(lista, texto),
+  alternar: (lista, { id }) => alternarTarea(lista, id),
+  marcarTodas: (lista) => marcarTodas(lista),
 };
 
 let lista = cargar();
