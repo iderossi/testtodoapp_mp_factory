@@ -17,10 +17,11 @@ function despachar(accion) {
   ui.render(lista);
 }
 
-const ui = montarUI(document, despachar);
-ui.render(lista);
-
 // La Calculadora y el Pomodoro guardan su estado aparte, en memoria (no en
-// localStorage).
+// localStorage). El Pomodoro se monta antes que la UI porque ésta usa su
+// título del documento (el reloj, mientras corre).
+const pomodoro = montarPomodoro(document);
 montarCalculadora(document);
-montarPomodoro(document);
+
+const ui = montarUI(document, despachar, pomodoro.titulo);
+ui.render(lista);

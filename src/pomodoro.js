@@ -82,6 +82,20 @@ export function leer(estado, ahora) {
   };
 }
 
+// Texto del anuncio de fin de intervalo para una `lectura` de `leer`:
+// "Terminó el Pomodoro: Descanso corto listo", o null si no terminó ninguno.
+export function textoDelAnuncio(lectura) {
+  if (lectura.terminado === null) return null;
+  return `Terminó el ${lectura.terminado}: ${lectura.tipo} listo`;
+}
+
+// Título del documento para una `lectura` de `leer`: mientras corre, el
+// tiempo restante y el tipo ("12:34 · Pomodoro"); si no, `tituloDeLaVista`
+// (el de la Vista activa, sea cual sea).
+export function tituloDelDocumento(tituloDeLaVista, lectura) {
+  return lectura.corriendo ? `${lectura.tiempo} · ${lectura.tipo}` : tituloDeLaVista;
+}
+
 function siguiente({ tipo, numero }) {
   if (tipo === "pomodoro") {
     const descanso = numero === POMODOROS_POR_CICLO ? "descanso-largo" : "descanso-corto";

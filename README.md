@@ -32,7 +32,7 @@ Requiere Node (sin `npm install`). Desde la raíz del repo:
 node --test
 ```
 
-Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`), la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso), el módulo de la Calculadora (`src/calculadora.js`: secuencia de teclas ⇒ texto en el visor) y su teclado físico (`src/teclado-calculadora.js`: evento de teclado ⇒ tecla de la Calculadora) y el reloj del Pomodoro (`src/pomodoro.js`: operaciones con la hora inyectada ⇒ tiempo, tipo e indicador). Los adapters DOM (`src/ui.js`, `src/ui-calculadora.js` y `src/ui-pomodoro.js`) se prueban a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
+Los tests (`test/*.test.js`) cubren el módulo de la Lista (`src/lista.js`), la ruta del hash (`src/ruta.js`), la política de interacción de la UI (`src/interaccion.js`: a dónde va el foco y qué hace una edición en curso), el módulo de la Calculadora (`src/calculadora.js`: secuencia de teclas ⇒ texto en el visor) y su teclado físico (`src/teclado-calculadora.js`: evento de teclado ⇒ tecla de la Calculadora) y el reloj del Pomodoro (`src/pomodoro.js`: operaciones con la hora inyectada ⇒ tiempo, tipo e indicador, y el texto del anuncio de fin y del título del documento). Los adapters DOM (`src/ui.js`, `src/ui-calculadora.js` y `src/ui-pomodoro.js`) se prueban a mano con la checklist de abajo (ver [ADR 0001](docs/adr/0001-politica-de-ui-pura-sin-dom-en-tests.md)).
 
 ## Pruebas manuales
 
@@ -61,6 +61,9 @@ Para cada PR que toque `src/ui.js`, `src/ui-calculadora.js` o `src/ui-pomodoro.j
 - [ ] "Saltar" recorre el **Ciclo**: Descanso corto `05:00` (Pomodoro 1 de 4), Pomodoro 2, …, tras el Pomodoro 4 un Descanso largo `15:00`, y luego Pomodoro 1. Cada intervalo queda pausado.
 - [ ] Iniciar un **Pomodoro**, ir a Tareas unos segundos y volver: el tiempo siguió bajando. Recargar lo vuelve a Pomodoro 1, pausado, `25:00`.
 - [ ] Iniciar un Descanso corto y esperar a que llegue a `00:00`: pasa al siguiente **Pomodoro**, pausado en `25:00`.
+- [ ] Al terminar un intervalo suena un beep corto y el lector de pantalla anuncia el fin (por ejemplo, "Terminó el Descanso corto: Pomodoro listo"). También pasa si al terminar está activa otra **Vista** (Tareas, Calculadora, Acerca de).
+- [ ] Mientras el reloj corre, el título de la pestaña muestra el tiempo restante y el tipo (por ejemplo, `12:34 · Pomodoro`), también al cambiar de **Vista**. Al pausar, reiniciar o saltar vuelve a "Pomodoro — Tareas"; si el intervalo termina con otra **Vista** activa, vuelve al título de esa **Vista** (por ejemplo, "Tareas").
+- [ ] Recargar y, sin tocar nada más, dejar que el navegador bloquee el audio (por ejemplo, con la reproducción automática bloqueada en la configuración del sitio) y completar un intervalo: no hay errores en la consola y el anuncio igual ocurre.
 
 ## Estructura
 
@@ -71,8 +74,8 @@ Para cada PR que toque `src/ui.js`, `src/ui-calculadora.js` o `src/ui-pomodoro.j
 - `src/calculadora.js` — módulo de la Calculadora: máquina de estados `pulsar(estado, tecla)` y `textoEnVisor(estado)`, funciones puras, sin DOM.
 - `src/teclado-calculadora.js` — traduce una tecla física a una tecla de la Calculadora (o ninguna) según la Vista activa, los modificadores y el foco: función pura, sin DOM.
 - `src/ui-calculadora.js` — adapter DOM de la Vista Calculadora: guarda su estado en memoria, traduce los botones y el teclado físico a teclas y dibuja el visor.
-- `src/pomodoro.js` — módulo del Pomodoro: máquina de estados con la hora inyectada (`iniciar`, `pausar`, `reiniciar`, `saltar`, `avanzar` y `leer`), funciones puras, sin DOM ni timers.
-- `src/ui-pomodoro.js` — adapter DOM de la Vista Pomodoro: guarda su estado en memoria, traduce los botones a operaciones, avanza con un tick cada 250 ms y dibuja el reloj.
+- `src/pomodoro.js` — módulo del Pomodoro: máquina de estados con la hora inyectada (`iniciar`, `pausar`, `reiniciar`, `saltar`, `avanzar` y `leer`) y textos del aviso (`textoDelAnuncio`, `tituloDelDocumento`), funciones puras, sin DOM ni timers.
+- `src/ui-pomodoro.js` — adapter DOM de la Vista Pomodoro: guarda su estado en memoria, traduce los botones a operaciones, avanza con un tick cada 250 ms, dibuja el reloj y avisa el fin de cada intervalo (beep con Web Audio, anuncio `aria-live` y tiempo restante en el título del documento).
 - `src/almacen.js` — adaptador de `localStorage` (clave `todoapp.lista`).
 - `src/ui.js` — render de la Vista activa y de la Lista (según el Filtro del hash) y eventos del DOM: adapter que despacha acciones y aplica las decisiones de `src/interaccion.js`.
 - `src/app.js` — arranque: carga, aplica acciones, guarda y redibuja; monta la Calculadora y el Pomodoro.
