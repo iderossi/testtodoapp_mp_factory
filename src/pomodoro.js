@@ -3,10 +3,12 @@
 // `Date.now()`) llega como parámetro. La UI hace un tick periódico que sólo
 // llama a `avanzar` y redibuja con `leer`.
 //
-// Uso: `estado = operacion(estado, ahora)`, desde `POMODORO_INICIAL`
-// (Pomodoro 1, pausado, 25:00). Operaciones:
+// Uso: `estado = operar(estado, operacion, ahora)`, desde `POMODORO_INICIAL`
+// (Pomodoro 1, pausado, 25:00); `operar` avanza antes (ver allí). También
+// `estado = operacion(estado, ahora)` aplica una sola. Operaciones:
 //   iniciar    arranca (o reanuda) el intervalo actual; si ya corre, nada
 //   pausar     lo detiene conservando el tiempo restante; si ya está, nada
+//   alternar   pausa si corre, inicia si no (el botón Iniciar/Pausar)
 //   reiniciar  vuelve el intervalo actual a su duración completa, pausado
 //   saltar     pasa al siguiente intervalo del Ciclo, pausado y completo
 //   avanzar    si la hora llegó al fin del intervalo, pasa al siguiente,
@@ -64,6 +66,23 @@ export function avanzar(estado, ahora) {
   return sinSenal(estado);
 }
 
+// El botón Iniciar/Pausar: pausa si corre, inicia si está pausado.
+export function alternar(estado, ahora) {
+  return (estado.fin === null ? iniciar : pausar)(estado, ahora);
+}
+
+// Aplica la `operacion` del usuario (`alternar`, `reiniciar`, `saltar`) o del
+// tick (`avanzar`) a la hora `ahora`. Antes avanza, por si el intervalo
+// terminó entre dos ticks. Si terminó, la operación se refería al intervalo
+// que ya terminó y se descarta: queda el siguiente listo y pausado (no
+// arranca solo, ni por un Pausar ni por un Saltar tardíos) con la señal de
+// fin. Si no, aplica la operación (que borra cualquier señal anterior).
+export function operar(estado, operacion, ahora) {
+  const avanzado = avanzar(estado, ahora);
+  if (avanzado.terminado !== null) return avanzado;
+  return operacion(avanzado, ahora);
+}
+
 // Lectura para la UI:
 //   tiempo      restante en "mm:ss", redondeado hacia arriba al segundo
 //   tipo        "Pomodoro", "Descanso corto" o "Descanso largo"
@@ -87,6 +106,16 @@ export function leer(estado, ahora) {
 export function textoDelAnuncio(lectura) {
   if (lectura.terminado === null) return null;
   return `Terminó el ${lectura.terminado}: ${lectura.tipo} listo`;
+}
+
+// Qué poner en la región aria-live del aviso para una `lectura` de `leer`:
+// el anuncio si acaba de terminar un intervalo; "" mientras corre (vaciarlo
+// hace que el próximo fin se anuncie aunque su texto sea igual al anterior);
+// o null para dejarlo como está.
+export function textoDelAviso(lectura) {
+  const anuncio = textoDelAnuncio(lectura);
+  if (anuncio !== null) return anuncio;
+  return lectura.corriendo ? "" : null;
 }
 
 // Título del documento para una `lectura` de `leer`: mientras corre, el

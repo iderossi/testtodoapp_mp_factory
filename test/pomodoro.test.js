@@ -7,8 +7,11 @@ import {
   reiniciar,
   saltar,
   avanzar,
+  alternar,
+  operar,
   leer,
   textoDelAnuncio,
+  textoDelAviso,
   tituloDelDocumento,
 } from "../src/pomodoro.js";
 
@@ -200,6 +203,73 @@ test("sin fin de intervalo no hay nada que anunciar", () => {
   assert.equal(textoDelAnuncio(leer(POMODORO_INICIAL, 0)), null);
   assert.equal(textoDelAnuncio(leer(iniciar(POMODORO_INICIAL, 0), MINUTO)), null);
   assert.equal(textoDelAnuncio(leer(saltar(POMODORO_INICIAL, 0), 0)), null);
+});
+
+test("alternar inicia el reloj pausado y pausa el que corre", () => {
+  const corriendo = alternar(POMODORO_INICIAL, 0);
+  assert.equal(leer(corriendo, MINUTO).corriendo, true);
+  const pausado = alternar(corriendo, MINUTO);
+  assert.equal(leer(pausado, 5 * MINUTO).corriendo, false);
+  assert.equal(leer(pausado, 5 * MINUTO).tiempo, "24:00");
+});
+
+test("operar antes del fin aplica la operación sin señalar fin", () => {
+  const corriendo = operar(POMODORO_INICIAL, alternar, 0);
+  assert.equal(leer(corriendo, MINUTO).corriendo, true);
+  const pausado = operar(corriendo, alternar, MINUTO);
+  assert.equal(leer(pausado, MINUTO).tiempo, "24:00");
+  assert.equal(leer(pausado, MINUTO).corriendo, false);
+  assert.equal(leer(pausado, MINUTO).terminado, null);
+});
+
+test("si el intervalo terminó entre dos ticks, Pausar deja el siguiente listo y pausado, y señala el fin", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const estado = operar(corriendo, alternar, 25 * MINUTO + 100);
+  assert.deepEqual(leer(estado, 25 * MINUTO + 100), {
+    tiempo: "05:00",
+    tipo: "Descanso corto",
+    indicador: "Pomodoro 1 de 4",
+    corriendo: false,
+    terminado: "Pomodoro",
+  });
+});
+
+test("si el intervalo terminó entre dos ticks, Saltar no se saltea el siguiente: queda listo y pausado", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const estado = operar(corriendo, saltar, 25 * MINUTO + 100);
+  assert.equal(leer(estado, 25 * MINUTO + 100).tipo, "Descanso corto");
+  assert.equal(leer(estado, 25 * MINUTO + 100).corriendo, false);
+  assert.equal(leer(estado, 25 * MINUTO + 100).terminado, "Pomodoro");
+});
+
+test("saltar mientras el reloj corre deja el siguiente pausado y no señala fin", () => {
+  const corriendo = operar(POMODORO_INICIAL, alternar, 0);
+  const estado = operar(corriendo, saltar, 10 * MINUTO);
+  assert.deepEqual(leer(estado, 30 * MINUTO), {
+    tiempo: "05:00",
+    tipo: "Descanso corto",
+    indicador: "Pomodoro 1 de 4",
+    corriendo: false,
+    terminado: null,
+  });
+});
+
+test("el tick (operar con avanzar) señala el fin una sola vez", () => {
+  const corriendo = operar(POMODORO_INICIAL, alternar, 0);
+  const terminado = operar(corriendo, avanzar, 25 * MINUTO);
+  assert.equal(leer(terminado, 25 * MINUTO).terminado, "Pomodoro");
+  const siguienteTick = operar(terminado, avanzar, 25 * MINUTO + 250);
+  assert.equal(leer(siguienteTick, 25 * MINUTO + 250).terminado, null);
+  assert.equal(leer(siguienteTick, 25 * MINUTO + 250).tiempo, "05:00");
+});
+
+test("el aviso muestra el anuncio al terminar, se vacía al volver a correr y si no, queda como está", () => {
+  const terminado = operar(iniciar(POMODORO_INICIAL, 0), avanzar, 25 * MINUTO);
+  assert.equal(textoDelAviso(leer(terminado, 25 * MINUTO)), "Terminó el Pomodoro: Descanso corto listo");
+  const pausado = operar(terminado, avanzar, 26 * MINUTO);
+  assert.equal(textoDelAviso(leer(pausado, 26 * MINUTO)), null);
+  const corriendo = operar(pausado, alternar, 27 * MINUTO);
+  assert.equal(textoDelAviso(leer(corriendo, 27 * MINUTO)), "");
 });
 
 test("mientras corre, el título del documento muestra el tiempo restante y el tipo", () => {
