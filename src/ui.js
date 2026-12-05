@@ -8,11 +8,17 @@
 // El Filtro es estado de la URL: vive en el hash (no se guarda en
 // localStorage). render lo lee en cada llamada y se vuelve a llamar ante
 // `hashchange`, así recargar, atrás y adelante lo respetan. Lo mismo vale
-// para la Vista activa (Tareas, Calculadora o Acerca de), que también sale
-// del hash. El contenido de la Calculadora lo maneja ui-calculadora.js.
+// para la Vista activa (Tareas, Calculadora, Pomodoro o Acerca de), que
+// también sale del hash. El contenido de la Calculadora lo maneja
+// ui-calculadora.js y el del Pomodoro, ui-pomodoro.js.
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
-import { VISTA_CALCULADORA, rutaDesdeHash, tituloDeVista } from "./ruta.js";
+import {
+  VISTA_CALCULADORA,
+  VISTA_POMODORO,
+  rutaDesdeHash,
+  tituloDeVista,
+} from "./ruta.js";
 import {
   destinoDelFoco,
   enfocarTituloDeVista,
@@ -36,6 +42,7 @@ export function montarUI(documento, despachar) {
   const vistas = {
     tareas: documento.querySelector("#vista-tareas"),
     [VISTA_CALCULADORA]: documento.querySelector("#vista-calculadora"),
+    [VISTA_POMODORO]: documento.querySelector("#vista-pomodoro"),
     "acerca-de": documento.querySelector("#vista-acerca-de"),
   };
 

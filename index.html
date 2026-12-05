@@ -12,6 +12,7 @@
       <ul>
         <li><a href="#/" data-vista="tareas">Tareas</a></li>
         <li><a href="#/calculadora" data-vista="calculadora">Calculadora</a></li>
+        <li><a href="#/pomodoro" data-vista="pomodoro">Pomodoro</a></li>
         <li><a href="#/acerca-de" data-vista="acerca-de">Acerca de</a></li>
       </ul>
     </nav>
@@ -83,6 +84,18 @@
           <button type="button" data-tecla="=" aria-label="igual" class="igual">=</button>
           <button type="button" data-tecla="0" class="cero">0</button>
           <button type="button" data-tecla="." aria-label="punto decimal">.</button>
+        </div>
+      </div>
+
+      <div id="vista-pomodoro" class="vista pomodoro" hidden>
+        <h1 tabindex="-1">Pomodoro</h1>
+        <p id="tipo-pomodoro" class="tipo-pomodoro">Pomodoro</p>
+        <p id="reloj-pomodoro" class="reloj-pomodoro" role="timer" aria-label="Tiempo restante">25:00</p>
+        <p id="indicador-pomodoro" class="indicador-pomodoro">Pomodoro 1 de 4</p>
+        <div class="controles-pomodoro" role="group" aria-label="Controles del Pomodoro">
+          <button id="iniciar-pausar-pomodoro" type="button">Iniciar</button>
+          <button id="reiniciar-pomodoro" type="button" aria-label="Reiniciar el intervalo">Reiniciar</button>
+          <button id="saltar-pomodoro" type="button" aria-label="Saltar al siguiente intervalo">Saltar</button>
         </div>
       </div>
 

@@ -1,0 +1,177 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  POMODORO_INICIAL,
+  iniciar,
+  pausar,
+  reiniciar,
+  saltar,
+  avanzar,
+  leer,
+} from "../src/pomodoro.js";
+
+const SEGUNDO = 1000;
+const MINUTO = 60 * SEGUNDO;
+
+test("el reloj arranca en el Pomodoro 1 de 4, pausado, en 25:00", () => {
+  assert.deepEqual(leer(POMODORO_INICIAL, 0), {
+    tiempo: "25:00",
+    tipo: "Pomodoro",
+    indicador: "Pomodoro 1 de 4",
+    corriendo: false,
+    terminado: null,
+  });
+});
+
+test("iniciado, el tiempo restante baja según la hora", () => {
+  const estado = iniciar(POMODORO_INICIAL, 1000);
+  assert.equal(leer(estado, 1000).corriendo, true);
+  assert.equal(leer(estado, 1000 + 9 * MINUTO + 5 * SEGUNDO).tiempo, "15:55");
+});
+
+test("el tiempo restante se muestra como mm:ss, redondeando hacia arriba al segundo", () => {
+  const estado = iniciar(POMODORO_INICIAL, 0);
+  assert.equal(leer(estado, 1).tiempo, "25:00");
+  assert.equal(leer(estado, SEGUNDO).tiempo, "24:59");
+  assert.equal(leer(estado, 24 * MINUTO).tiempo, "01:00");
+  assert.equal(leer(estado, 25 * MINUTO - 5 * SEGUNDO).tiempo, "00:05");
+  assert.equal(leer(estado, 25 * MINUTO - 1).tiempo, "00:01");
+});
+
+test("pausado, el tiempo restante no cambia aunque pase la hora; al reanudar sigue desde ahí", () => {
+  let estado = iniciar(POMODORO_INICIAL, 0);
+  estado = pausar(estado, 10 * MINUTO);
+  assert.equal(leer(estado, 10 * MINUTO).corriendo, false);
+  assert.equal(leer(estado, 50 * MINUTO).tiempo, "15:00");
+  estado = iniciar(estado, 50 * MINUTO);
+  assert.equal(leer(estado, 52 * MINUTO).tiempo, "13:00");
+});
+
+test("reiniciar vuelve el intervalo actual a su duración completa y lo deja pausado", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const reiniciado = reiniciar(corriendo, 7 * MINUTO);
+  assert.deepEqual(leer(reiniciado, 9 * MINUTO), leer(POMODORO_INICIAL, 0));
+
+  const pausado = pausar(corriendo, 3 * MINUTO);
+  assert.equal(leer(reiniciar(pausado, 4 * MINUTO), 4 * MINUTO).tiempo, "25:00");
+});
+
+// Estado tras saltar `n` veces desde el inicio.
+function trasSaltar(n) {
+  let estado = POMODORO_INICIAL;
+  for (let i = 0; i < n; i++) estado = saltar(estado, 0);
+  return estado;
+}
+
+// Lo que se ve, sin la hora: tipo, indicador, tiempo y si corre.
+function vista(estado) {
+  const { tipo, indicador, tiempo, corriendo } = leer(estado, 0);
+  return { tipo, indicador, tiempo, corriendo };
+}
+
+test("saltar un Pomodoro lleva a su Descanso corto, pausado y completo", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  assert.deepEqual(vista(saltar(corriendo, 3 * MINUTO)), {
+    tipo: "Descanso corto",
+    indicador: "Pomodoro 1 de 4",
+    tiempo: "05:00",
+    corriendo: false,
+  });
+});
+
+test("saltar un Descanso corto lleva al siguiente Pomodoro, pausado y completo", () => {
+  assert.deepEqual(vista(saltar(iniciar(trasSaltar(1), 0), MINUTO)), {
+    tipo: "Pomodoro",
+    indicador: "Pomodoro 2 de 4",
+    tiempo: "25:00",
+    corriendo: false,
+  });
+});
+
+test("saltar el 4.º Pomodoro lleva al Descanso largo", () => {
+  assert.deepEqual(vista(trasSaltar(7)), {
+    tipo: "Descanso largo",
+    indicador: "Pomodoro 4 de 4",
+    tiempo: "15:00",
+    corriendo: false,
+  });
+});
+
+test("saltar el Descanso largo vuelve al Pomodoro 1", () => {
+  assert.deepEqual(vista(trasSaltar(8)), vista(POMODORO_INICIAL));
+});
+
+test("reiniciar un Descanso lo vuelve a su propia duración completa", () => {
+  const descanso = iniciar(trasSaltar(1), 0);
+  assert.equal(leer(reiniciar(descanso, 2 * MINUTO), 2 * MINUTO).tiempo, "05:00");
+});
+
+test("avanzar antes del fin del intervalo no cambia nada ni señala fin", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const avanzado = avanzar(corriendo, 25 * MINUTO - 1);
+  assert.equal(leer(avanzado, 25 * MINUTO - 1).tiempo, "00:01");
+  assert.equal(leer(avanzado, 25 * MINUTO - 1).terminado, null);
+  assert.equal(leer(avanzar(POMODORO_INICIAL, 99 * MINUTO), 99 * MINUTO).tiempo, "25:00");
+});
+
+test("al avanzar hasta el fin, pasa al siguiente intervalo pausado y señala cuál terminó", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const avanzado = avanzar(corriendo, 25 * MINUTO);
+  assert.deepEqual(leer(avanzado, 26 * MINUTO), {
+    tiempo: "05:00",
+    tipo: "Descanso corto",
+    indicador: "Pomodoro 1 de 4",
+    corriendo: false,
+    terminado: "Pomodoro",
+  });
+});
+
+test("la señal de fin dura hasta el siguiente avanzar u operación", () => {
+  const terminado = avanzar(iniciar(POMODORO_INICIAL, 0), 25 * MINUTO);
+  assert.equal(leer(avanzar(terminado, 25 * MINUTO + 250), 0).terminado, null);
+  assert.equal(leer(iniciar(terminado, 25 * MINUTO), 0).terminado, null);
+  assert.equal(leer(saltar(terminado, 25 * MINUTO), 0).terminado, null);
+});
+
+test("avanzar mucho tiempo de golpe termina un solo intervalo", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const avanzado = avanzar(corriendo, 3 * 60 * MINUTO);
+  assert.deepEqual(leer(avanzado, 3 * 60 * MINUTO), {
+    tiempo: "05:00",
+    tipo: "Descanso corto",
+    indicador: "Pomodoro 1 de 4",
+    corriendo: false,
+    terminado: "Pomodoro",
+  });
+});
+
+test("un Ciclo completo: 4 Pomodoros, 3 Descansos cortos, 1 largo y vuelta al Pomodoro 1", () => {
+  let estado = POMODORO_INICIAL;
+  let ahora = 0;
+  const recorrido = [];
+  for (let i = 0; i < 8; i++) {
+    const { tipo, indicador, tiempo } = leer(estado, ahora);
+    recorrido.push(`${tipo} (${indicador}) ${tiempo}`);
+    estado = iniciar(estado, ahora);
+    ahora += 60 * MINUTO;
+    estado = avanzar(estado, ahora);
+    assert.equal(leer(estado, ahora).terminado, tipo);
+  }
+  assert.deepEqual(recorrido, [
+    "Pomodoro (Pomodoro 1 de 4) 25:00",
+    "Descanso corto (Pomodoro 1 de 4) 05:00",
+    "Pomodoro (Pomodoro 2 de 4) 25:00",
+    "Descanso corto (Pomodoro 2 de 4) 05:00",
+    "Pomodoro (Pomodoro 3 de 4) 25:00",
+    "Descanso corto (Pomodoro 3 de 4) 05:00",
+    "Pomodoro (Pomodoro 4 de 4) 25:00",
+    "Descanso largo (Pomodoro 4 de 4) 15:00",
+  ]);
+  const { tipo, indicador, tiempo, corriendo } = leer(estado, ahora);
+  assert.deepEqual({ tipo, indicador, tiempo, corriendo }, {
+    tipo: "Pomodoro",
+    indicador: "Pomodoro 1 de 4",
+    tiempo: "25:00",
+    corriendo: false,
+  });
+});
