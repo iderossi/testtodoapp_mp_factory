@@ -3,6 +3,7 @@ import { aplicar } from "./lista.js";
 import { cargar, guardar } from "./almacen.js";
 import { montarUI } from "./ui.js";
 import { montarCalculadora } from "./ui-calculadora.js";
+import { montarPomodoro } from "./ui-pomodoro.js";
 
 let lista = cargar();
 
@@ -19,5 +20,7 @@ function despachar(accion) {
 const ui = montarUI(document, despachar);
 ui.render(lista);
 
-// La Calculadora guarda su estado aparte, en memoria (no en localStorage).
+// La Calculadora y el Pomodoro guardan su estado aparte, en memoria (no en
+// localStorage).
 montarCalculadora(document);
+montarPomodoro(document);

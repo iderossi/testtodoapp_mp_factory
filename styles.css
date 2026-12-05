@@ -158,6 +158,48 @@ body {
   outline-offset: 2px;
 }
 
+.pomodoro {
+  text-align: center;
+}
+
+.tipo-pomodoro,
+.indicador-pomodoro {
+  margin: 0.25rem 0;
+  color: #555;
+}
+
+.reloj-pomodoro {
+  margin: 0.5rem 0;
+  font-size: 4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controles-pomodoro {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.controles-pomodoro button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #222;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.controles-pomodoro button:hover {
+  background: #eee;
+}
+
+.controles-pomodoro button:focus-visible {
+  outline: 2px solid #b83f45;
+  outline-offset: 2px;
+}
+
 h1 {
   font-weight: 300;
   text-align: center;

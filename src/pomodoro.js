@@ -1,0 +1,111 @@
+// Pomodoro: máquina de estados del reloj de la Vista Pomodoro. Funciones
+// puras, sin DOM ni timers: la hora actual (`ahora`, en ms, p.ej.
+// `Date.now()`) llega como parámetro. La UI hace un tick periódico que sólo
+// llama a `avanzar` y redibuja con `leer`.
+//
+// Uso: `estado = operacion(estado, ahora)`, desde `POMODORO_INICIAL`
+// (Pomodoro 1, pausado, 25:00). Operaciones:
+//   iniciar    arranca (o reanuda) el intervalo actual; si ya corre, nada
+//   pausar     lo detiene conservando el tiempo restante; si ya está, nada
+//   reiniciar  vuelve el intervalo actual a su duración completa, pausado
+//   saltar     pasa al siguiente intervalo del Ciclo, pausado y completo
+//   avanzar    si la hora llegó al fin del intervalo, pasa al siguiente,
+//              pausado, y señala el fin (ver `leer(...).terminado`). Avanzar
+//              mucho de golpe termina un solo intervalo.
+//
+// Reglas: Pomodoro de 25 min, Descanso corto de 5 y largo de 15. Tras los
+// Pomodoros 1 a 3 viene un Descanso corto; tras el 4.º, el largo, que cierra
+// el Ciclo y vuelve al Pomodoro 1. El tiempo se calcula desde la hora de fin
+// (no contando ticks), así no deriva aunque el tick se atrase.
+
+const SEGUNDO = 1000;
+const MINUTO = 60 * SEGUNDO;
+const POMODOROS_POR_CICLO = 4;
+
+const INTERVALOS = {
+  pomodoro: { nombre: "Pomodoro", duracion: 25 * MINUTO },
+  "descanso-corto": { nombre: "Descanso corto", duracion: 5 * MINUTO },
+  "descanso-largo": { nombre: "Descanso largo", duracion: 15 * MINUTO },
+};
+
+// Estado:
+//   tipo       "pomodoro", "descanso-corto" o "descanso-largo"
+//   numero     número de Pomodoro en el Ciclo (1 a 4); en un Descanso, el
+//              del Pomodoro que lo precede
+//   fin        hora de fin si corre, o null si está pausado
+//   restante   ms que faltan si está pausado, o null si corre
+//   terminado  tipo del intervalo que terminó en el último `avanzar`, o null
+export const POMODORO_INICIAL = Object.freeze(intervalo("pomodoro", 1));
+
+export function iniciar(estado, ahora) {
+  if (estado.fin !== null) return sinSenal(estado);
+  return { ...estado, fin: ahora + estado.restante, restante: null, terminado: null };
+}
+
+export function pausar(estado, ahora) {
+  if (estado.fin === null) return sinSenal(estado);
+  return { ...estado, fin: null, restante: restanteA(estado, ahora), terminado: null };
+}
+
+export function reiniciar(estado, ahora) {
+  return intervalo(estado.tipo, estado.numero);
+}
+
+export function saltar(estado, ahora) {
+  return siguiente(estado);
+}
+
+// Devuelve el mismo estado si no cambia nada (corre y no llegó al fin, o
+// está pausado sin señal pendiente).
+export function avanzar(estado, ahora) {
+  if (estado.fin !== null && ahora >= estado.fin) {
+    return { ...siguiente(estado), terminado: estado.tipo };
+  }
+  return sinSenal(estado);
+}
+
+// Lectura para la UI:
+//   tiempo      restante en "mm:ss", redondeado hacia arriba al segundo
+//   tipo        "Pomodoro", "Descanso corto" o "Descanso largo"
+//   indicador   "Pomodoro N de 4"
+//   corriendo   true si corre
+//   terminado   nombre del intervalo que acaba de terminar ("Pomodoro",
+//               "Descanso corto" o "Descanso largo"), o null. Sólo vale
+//               hasta el siguiente `avanzar` u operación.
+export function leer(estado, ahora) {
+  return {
+    tiempo: mmss(restanteA(estado, ahora)),
+    tipo: INTERVALOS[estado.tipo].nombre,
+    indicador: `Pomodoro ${estado.numero} de ${POMODOROS_POR_CICLO}`,
+    corriendo: estado.fin !== null,
+    terminado: estado.terminado === null ? null : INTERVALOS[estado.terminado].nombre,
+  };
+}
+
+function siguiente({ tipo, numero }) {
+  if (tipo === "pomodoro") {
+    const descanso = numero === POMODOROS_POR_CICLO ? "descanso-largo" : "descanso-corto";
+    return intervalo(descanso, numero);
+  }
+  return intervalo("pomodoro", tipo === "descanso-largo" ? 1 : numero + 1);
+}
+
+// Intervalo `tipo` pausado, con su duración completa.
+function intervalo(tipo, numero) {
+  return { tipo, numero, fin: null, restante: INTERVALOS[tipo].duracion, terminado: null };
+}
+
+function sinSenal(estado) {
+  return estado.terminado === null ? estado : { ...estado, terminado: null };
+}
+
+function restanteA(estado, ahora) {
+  if (estado.fin === null) return estado.restante;
+  return Math.max(0, estado.fin - ahora);
+}
+
+function mmss(ms) {
+  const segundos = Math.ceil(ms / SEGUNDO);
+  const dos = (n) => String(n).padStart(2, "0");
+  return `${dos(Math.floor(segundos / 60))}:${dos(segundos % 60)}`;
+}
