@@ -24,20 +24,28 @@ const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
 const POMODOROS_POR_CICLO = 4;
 
+// Ids de los tipos de intervalo, con nombre (el estado guarda el id en
+// `tipo`; el nombre visible lo da `leer(...).nombre`).
+export const TIPOS = Object.freeze({
+  POMODORO: "pomodoro",
+  DESCANSO_CORTO: "descanso-corto",
+  DESCANSO_LARGO: "descanso-largo",
+});
+
 const INTERVALOS = {
-  pomodoro: { nombre: "Pomodoro", duracion: 25 * MINUTO },
-  "descanso-corto": { nombre: "Descanso corto", duracion: 5 * MINUTO },
-  "descanso-largo": { nombre: "Descanso largo", duracion: 15 * MINUTO },
+  [TIPOS.POMODORO]: { nombre: "Pomodoro", duracion: 25 * MINUTO },
+  [TIPOS.DESCANSO_CORTO]: { nombre: "Descanso corto", duracion: 5 * MINUTO },
+  [TIPOS.DESCANSO_LARGO]: { nombre: "Descanso largo", duracion: 15 * MINUTO },
 };
 
 // Estado:
-//   tipo       "pomodoro", "descanso-corto" o "descanso-largo"
+//   tipo       id del intervalo actual, uno de `TIPOS`
 //   numero     número de Pomodoro en el Ciclo (1 a 4); en un Descanso, el
 //              del Pomodoro que lo precede
 //   fin        hora de fin si corre, o null si está pausado
 //   restante   ms que faltan si está pausado, o null si corre
-//   terminado  tipo del intervalo que terminó en el último `avanzar`, o null
-export const POMODORO_INICIAL = Object.freeze(intervalo("pomodoro", 1));
+//   terminado  id del intervalo que terminó en el último `avanzar`, o null
+export const POMODORO_INICIAL = Object.freeze(intervalo(TIPOS.POMODORO, 1));
 
 export function iniciar(estado, ahora) {
   if (estado.fin !== null) return sinSenal(estado);
@@ -85,7 +93,8 @@ export function operar(estado, operacion, ahora) {
 
 // Lectura para la UI:
 //   tiempo      restante en "mm:ss", redondeado hacia arriba al segundo
-//   tipo        "Pomodoro", "Descanso corto" o "Descanso largo"
+//   nombre      nombre visible del intervalo: "Pomodoro", "Descanso corto"
+//               o "Descanso largo"
 //   indicador   "Pomodoro N de 4"
 //   corriendo   true si corre
 //   terminado   nombre del intervalo que acaba de terminar ("Pomodoro",
@@ -94,7 +103,7 @@ export function operar(estado, operacion, ahora) {
 export function leer(estado, ahora) {
   return {
     tiempo: mmss(restanteA(estado, ahora)),
-    tipo: INTERVALOS[estado.tipo].nombre,
+    nombre: INTERVALOS[estado.tipo].nombre,
     indicador: `Pomodoro ${estado.numero} de ${POMODOROS_POR_CICLO}`,
     corriendo: estado.fin !== null,
     terminado: estado.terminado === null ? null : INTERVALOS[estado.terminado].nombre,
@@ -105,7 +114,7 @@ export function leer(estado, ahora) {
 // "Terminó el Pomodoro: Descanso corto listo", o null si no terminó ninguno.
 export function textoDelAnuncio(lectura) {
   if (lectura.terminado === null) return null;
-  return `Terminó el ${lectura.terminado}: ${lectura.tipo} listo`;
+  return `Terminó el ${lectura.terminado}: ${lectura.nombre} listo`;
 }
 
 // Qué poner en la región aria-live del aviso para una `lectura` de `leer`:
@@ -119,18 +128,18 @@ export function textoDelAviso(lectura) {
 }
 
 // Título del documento para una `lectura` de `leer`: mientras corre, el
-// tiempo restante y el tipo ("12:34 · Pomodoro"); si no, `tituloDeLaVista`
-// (el de la Vista activa, sea cual sea).
+// tiempo restante y el nombre del intervalo ("12:34 · Pomodoro"); si no,
+// `tituloDeLaVista` (el de la Vista activa, sea cual sea).
 export function tituloDelDocumento(tituloDeLaVista, lectura) {
-  return lectura.corriendo ? `${lectura.tiempo} · ${lectura.tipo}` : tituloDeLaVista;
+  return lectura.corriendo ? `${lectura.tiempo} · ${lectura.nombre}` : tituloDeLaVista;
 }
 
 function siguiente({ tipo, numero }) {
-  if (tipo === "pomodoro") {
-    const descanso = numero === POMODOROS_POR_CICLO ? "descanso-largo" : "descanso-corto";
+  if (tipo === TIPOS.POMODORO) {
+    const descanso = numero === POMODOROS_POR_CICLO ? TIPOS.DESCANSO_LARGO : TIPOS.DESCANSO_CORTO;
     return intervalo(descanso, numero);
   }
-  return intervalo("pomodoro", tipo === "descanso-largo" ? 1 : numero + 1);
+  return intervalo(TIPOS.POMODORO, tipo === TIPOS.DESCANSO_LARGO ? 1 : numero + 1);
 }
 
 // Intervalo `tipo` pausado, con su duración completa.

@@ -67,7 +67,7 @@ export function montarPomodoro(documento) {
 
   function dibujar(lectura) {
     // Sólo se reescribe lo que cambia, para no generar anuncios de más.
-    ponerTexto(nombre, lectura.tipo);
+    ponerTexto(nombre, lectura.nombre);
     ponerTexto(reloj, lectura.tiempo);
     ponerTexto(indicador, lectura.indicador);
     ponerTexto(botonIniciarPausar, lectura.corriendo ? "Pausar" : "Iniciar");

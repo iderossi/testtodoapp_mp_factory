@@ -21,7 +21,7 @@ const MINUTO = 60 * SEGUNDO;
 test("el reloj arranca en el Pomodoro 1 de 4, pausado, en 25:00", () => {
   assert.deepEqual(leer(POMODORO_INICIAL, 0), {
     tiempo: "25:00",
-    tipo: "Pomodoro",
+    nombre: "Pomodoro",
     indicador: "Pomodoro 1 de 4",
     corriendo: false,
     terminado: null,
@@ -68,16 +68,16 @@ function trasSaltar(n) {
   return estado;
 }
 
-// Lo que se ve, sin la hora: tipo, indicador, tiempo y si corre.
-function vista(estado) {
-  const { tipo, indicador, tiempo, corriendo } = leer(estado, 0);
-  return { tipo, indicador, tiempo, corriendo };
+// Lo que se ve de un estado pausado (sin la hora): nombre, indicador, tiempo y si corre.
+function loQueSeVe(estado) {
+  const { nombre, indicador, tiempo, corriendo } = leer(estado, 0);
+  return { nombre, indicador, tiempo, corriendo };
 }
 
 test("saltar un Pomodoro lleva a su Descanso corto, pausado y completo", () => {
   const corriendo = iniciar(POMODORO_INICIAL, 0);
-  assert.deepEqual(vista(saltar(corriendo, 3 * MINUTO)), {
-    tipo: "Descanso corto",
+  assert.deepEqual(loQueSeVe(saltar(corriendo, 3 * MINUTO)), {
+    nombre: "Descanso corto",
     indicador: "Pomodoro 1 de 4",
     tiempo: "05:00",
     corriendo: false,
@@ -85,8 +85,8 @@ test("saltar un Pomodoro lleva a su Descanso corto, pausado y completo", () => {
 });
 
 test("saltar un Descanso corto lleva al siguiente Pomodoro, pausado y completo", () => {
-  assert.deepEqual(vista(saltar(iniciar(trasSaltar(1), 0), MINUTO)), {
-    tipo: "Pomodoro",
+  assert.deepEqual(loQueSeVe(saltar(iniciar(trasSaltar(1), 0), MINUTO)), {
+    nombre: "Pomodoro",
     indicador: "Pomodoro 2 de 4",
     tiempo: "25:00",
     corriendo: false,
@@ -94,8 +94,8 @@ test("saltar un Descanso corto lleva al siguiente Pomodoro, pausado y completo",
 });
 
 test("saltar el 4.º Pomodoro lleva al Descanso largo", () => {
-  assert.deepEqual(vista(trasSaltar(7)), {
-    tipo: "Descanso largo",
+  assert.deepEqual(loQueSeVe(trasSaltar(7)), {
+    nombre: "Descanso largo",
     indicador: "Pomodoro 4 de 4",
     tiempo: "15:00",
     corriendo: false,
@@ -103,7 +103,7 @@ test("saltar el 4.º Pomodoro lleva al Descanso largo", () => {
 });
 
 test("saltar el Descanso largo vuelve al Pomodoro 1", () => {
-  assert.deepEqual(vista(trasSaltar(8)), vista(POMODORO_INICIAL));
+  assert.deepEqual(loQueSeVe(trasSaltar(8)), loQueSeVe(POMODORO_INICIAL));
 });
 
 test("reiniciar un Descanso lo vuelve a su propia duración completa", () => {
@@ -124,7 +124,7 @@ test("al avanzar hasta el fin, pasa al siguiente intervalo pausado y señala cu�
   const avanzado = avanzar(corriendo, 25 * MINUTO);
   assert.deepEqual(leer(avanzado, 26 * MINUTO), {
     tiempo: "05:00",
-    tipo: "Descanso corto",
+    nombre: "Descanso corto",
     indicador: "Pomodoro 1 de 4",
     corriendo: false,
     terminado: "Pomodoro",
@@ -143,7 +143,7 @@ test("avanzar mucho tiempo de golpe termina un solo intervalo", () => {
   const avanzado = avanzar(corriendo, 3 * 60 * MINUTO);
   assert.deepEqual(leer(avanzado, 3 * 60 * MINUTO), {
     tiempo: "05:00",
-    tipo: "Descanso corto",
+    nombre: "Descanso corto",
     indicador: "Pomodoro 1 de 4",
     corriendo: false,
     terminado: "Pomodoro",
@@ -155,12 +155,12 @@ test("un Ciclo completo: 4 Pomodoros, 3 Descansos cortos, 1 largo y vuelta al Po
   let ahora = 0;
   const recorrido = [];
   for (let i = 0; i < 8; i++) {
-    const { tipo, indicador, tiempo } = leer(estado, ahora);
-    recorrido.push(`${tipo} (${indicador}) ${tiempo}`);
+    const { nombre, indicador, tiempo } = leer(estado, ahora);
+    recorrido.push(`${nombre} (${indicador}) ${tiempo}`);
     estado = iniciar(estado, ahora);
     ahora += 60 * MINUTO;
     estado = avanzar(estado, ahora);
-    assert.equal(leer(estado, ahora).terminado, tipo);
+    assert.equal(leer(estado, ahora).terminado, nombre);
   }
   assert.deepEqual(recorrido, [
     "Pomodoro (Pomodoro 1 de 4) 25:00",
@@ -172,9 +172,8 @@ test("un Ciclo completo: 4 Pomodoros, 3 Descansos cortos, 1 largo y vuelta al Po
     "Pomodoro (Pomodoro 4 de 4) 25:00",
     "Descanso largo (Pomodoro 4 de 4) 15:00",
   ]);
-  const { tipo, indicador, tiempo, corriendo } = leer(estado, ahora);
-  assert.deepEqual({ tipo, indicador, tiempo, corriendo }, {
-    tipo: "Pomodoro",
+  assert.deepEqual(loQueSeVe(estado), {
+    nombre: "Pomodoro",
     indicador: "Pomodoro 1 de 4",
     tiempo: "25:00",
     corriendo: false,
@@ -227,7 +226,7 @@ test("si el intervalo terminó entre dos ticks, Pausar deja el siguiente listo y
   const estado = operar(corriendo, alternar, 25 * MINUTO + 100);
   assert.deepEqual(leer(estado, 25 * MINUTO + 100), {
     tiempo: "05:00",
-    tipo: "Descanso corto",
+    nombre: "Descanso corto",
     indicador: "Pomodoro 1 de 4",
     corriendo: false,
     terminado: "Pomodoro",
@@ -237,7 +236,7 @@ test("si el intervalo terminó entre dos ticks, Pausar deja el siguiente listo y
 test("si el intervalo terminó entre dos ticks, Saltar no se saltea el siguiente: queda listo y pausado", () => {
   const corriendo = iniciar(POMODORO_INICIAL, 0);
   const estado = operar(corriendo, saltar, 25 * MINUTO + 100);
-  assert.equal(leer(estado, 25 * MINUTO + 100).tipo, "Descanso corto");
+  assert.equal(leer(estado, 25 * MINUTO + 100).nombre, "Descanso corto");
   assert.equal(leer(estado, 25 * MINUTO + 100).corriendo, false);
   assert.equal(leer(estado, 25 * MINUTO + 100).terminado, "Pomodoro");
 });
@@ -247,7 +246,7 @@ test("saltar mientras el reloj corre deja el siguiente pausado y no señala fin"
   const estado = operar(corriendo, saltar, 10 * MINUTO);
   assert.deepEqual(leer(estado, 30 * MINUTO), {
     tiempo: "05:00",
-    tipo: "Descanso corto",
+    nombre: "Descanso corto",
     indicador: "Pomodoro 1 de 4",
     corriendo: false,
     terminado: null,
@@ -272,7 +271,7 @@ test("el aviso muestra el anuncio al terminar, se vacía al volver a correr y si
   assert.equal(textoDelAviso(leer(corriendo, 27 * MINUTO)), "");
 });
 
-test("mientras corre, el título del documento muestra el tiempo restante y el tipo", () => {
+test("mientras corre, el título del documento muestra el tiempo restante y el nombre del intervalo", () => {
   const corriendo = iniciar(POMODORO_INICIAL, 0);
   const lectura = leer(corriendo, 12 * MINUTO + 26 * SEGUNDO);
   assert.equal(tituloDelDocumento("Tareas", lectura), "12:34 · Pomodoro");
