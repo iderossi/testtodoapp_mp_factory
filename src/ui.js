@@ -26,8 +26,10 @@ import {
   siguienteSesion,
 } from "./interaccion.js";
 
-// Monta la UI sobre el documento y devuelve `{ render }`.
-export function montarUI(documento, despachar) {
+// Monta la UI sobre el documento y devuelve `{ render }`. `titulo(vista)`
+// da el título del documento con esa Vista activa; por defecto el de la
+// Vista, pero app.js pasa el del Pomodoro, que muestra el reloj si corre.
+export function montarUI(documento, despachar, titulo = tituloDeVista) {
   const ventana = documento.defaultView;
   const formulario = documento.querySelector("#form-nueva-tarea");
   const campoNueva = documento.querySelector("#nueva-tarea");
@@ -102,7 +104,7 @@ export function montarUI(documento, despachar) {
       (enlace) => enlace.dataset.vista === vista,
       "page",
     );
-    documento.title = tituloDeVista(vista);
+    documento.title = titulo(vista);
     const enfocarTitulo = enfocarTituloDeVista(vistaActual, vista);
     vistaActual = vista;
     if (enfocarTitulo) vistas[vista].querySelector("h1").focus();

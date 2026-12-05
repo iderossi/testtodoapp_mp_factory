@@ -8,6 +8,8 @@ import {
   saltar,
   avanzar,
   leer,
+  textoDelAnuncio,
+  tituloDelDocumento,
 } from "../src/pomodoro.js";
 
 const SEGUNDO = 1000;
@@ -174,4 +176,53 @@ test("un Ciclo completo: 4 Pomodoros, 3 Descansos cortos, 1 largo y vuelta al Po
     tiempo: "25:00",
     corriendo: false,
   });
+});
+
+test("al terminar un intervalo se anuncia cuál terminó y cuál queda listo", () => {
+  const finPomodoro = avanzar(iniciar(POMODORO_INICIAL, 0), 25 * MINUTO);
+  assert.equal(
+    textoDelAnuncio(leer(finPomodoro, 25 * MINUTO)),
+    "Terminó el Pomodoro: Descanso corto listo",
+  );
+  const finDescanso = avanzar(iniciar(finPomodoro, 30 * MINUTO), 35 * MINUTO);
+  assert.equal(
+    textoDelAnuncio(leer(finDescanso, 35 * MINUTO)),
+    "Terminó el Descanso corto: Pomodoro listo",
+  );
+  const finCuarto = avanzar(iniciar(trasSaltar(6), 0), 25 * MINUTO);
+  assert.equal(
+    textoDelAnuncio(leer(finCuarto, 25 * MINUTO)),
+    "Terminó el Pomodoro: Descanso largo listo",
+  );
+});
+
+test("sin fin de intervalo no hay nada que anunciar", () => {
+  assert.equal(textoDelAnuncio(leer(POMODORO_INICIAL, 0)), null);
+  assert.equal(textoDelAnuncio(leer(iniciar(POMODORO_INICIAL, 0), MINUTO)), null);
+  assert.equal(textoDelAnuncio(leer(saltar(POMODORO_INICIAL, 0), 0)), null);
+});
+
+test("mientras corre, el título del documento muestra el tiempo restante y el tipo", () => {
+  const corriendo = iniciar(POMODORO_INICIAL, 0);
+  const lectura = leer(corriendo, 12 * MINUTO + 26 * SEGUNDO);
+  assert.equal(tituloDelDocumento("Tareas", lectura), "12:34 · Pomodoro");
+  const descanso = iniciar(trasSaltar(1), 0);
+  assert.equal(
+    tituloDelDocumento("Acerca de — Tareas", leer(descanso, MINUTO)),
+    "04:00 · Descanso corto",
+  );
+});
+
+test("pausado o detenido, el título del documento es el de la Vista activa", () => {
+  assert.equal(
+    tituloDelDocumento("Pomodoro — Tareas", leer(POMODORO_INICIAL, 0)),
+    "Pomodoro — Tareas",
+  );
+  const pausado = pausar(iniciar(POMODORO_INICIAL, 0), MINUTO);
+  assert.equal(tituloDelDocumento("Tareas", leer(pausado, 2 * MINUTO)), "Tareas");
+  const terminado = avanzar(iniciar(POMODORO_INICIAL, 0), 25 * MINUTO);
+  assert.equal(
+    tituloDelDocumento("Calculadora — Tareas", leer(terminado, 25 * MINUTO)),
+    "Calculadora — Tareas",
+  );
 });
