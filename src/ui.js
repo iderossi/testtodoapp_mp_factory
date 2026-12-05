@@ -8,11 +8,17 @@
 // El Filtro es estado de la URL: vive en el hash (no se guarda en
 // localStorage). render lo lee en cada llamada y se vuelve a llamar ante
 // `hashchange`, así recargar, atrás y adelante lo respetan. Lo mismo vale
-// para la Vista activa (Tareas, Calculadora o Acerca de), que también sale
-// del hash. El contenido de la Calculadora lo maneja ui-calculadora.js.
+// para la Vista activa (Tareas, Calculadora, Pomodoro o Acerca de), que
+// también sale del hash. El contenido de la Calculadora lo maneja
+// ui-calculadora.js y el del Pomodoro, ui-pomodoro.js.
 
 import { contarPendientes, textoContador, filtrar } from "./lista.js";
-import { VISTA_CALCULADORA, rutaDesdeHash, tituloDeVista } from "./ruta.js";
+import {
+  VISTA_CALCULADORA,
+  VISTA_POMODORO,
+  rutaDesdeHash,
+  tituloDeVista,
+} from "./ruta.js";
 import {
   destinoDelFoco,
   enfocarTituloDeVista,
@@ -20,8 +26,10 @@ import {
   siguienteSesion,
 } from "./interaccion.js";
 
-// Monta la UI sobre el documento y devuelve `{ render }`.
-export function montarUI(documento, despachar) {
+// Monta la UI sobre el documento y devuelve `{ render }`. `titulo(vista)`
+// da el título del documento con esa Vista activa; por defecto el de la
+// Vista, pero app.js pasa el del Pomodoro, que muestra el reloj si corre.
+export function montarUI(documento, despachar, titulo = tituloDeVista) {
   const ventana = documento.defaultView;
   const formulario = documento.querySelector("#form-nueva-tarea");
   const campoNueva = documento.querySelector("#nueva-tarea");
@@ -36,6 +44,7 @@ export function montarUI(documento, despachar) {
   const vistas = {
     tareas: documento.querySelector("#vista-tareas"),
     [VISTA_CALCULADORA]: documento.querySelector("#vista-calculadora"),
+    [VISTA_POMODORO]: documento.querySelector("#vista-pomodoro"),
     "acerca-de": documento.querySelector("#vista-acerca-de"),
   };
 
@@ -95,7 +104,7 @@ export function montarUI(documento, despachar) {
       (enlace) => enlace.dataset.vista === vista,
       "page",
     );
-    documento.title = tituloDeVista(vista);
+    documento.title = titulo(vista);
     const enfocarTitulo = enfocarTituloDeVista(vistaActual, vista);
     vistaActual = vista;
     if (enfocarTitulo) vistas[vista].querySelector("h1").focus();

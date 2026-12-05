@@ -12,6 +12,7 @@
       <ul>
         <li><a href="#/" data-vista="tareas">Tareas</a></li>
         <li><a href="#/calculadora" data-vista="calculadora">Calculadora</a></li>
+        <li><a href="#/pomodoro" data-vista="pomodoro">Pomodoro</a></li>
         <li><a href="#/acerca-de" data-vista="acerca-de">Acerca de</a></li>
       </ul>
     </nav>
@@ -85,6 +86,21 @@
           <button type="button" data-tecla="." aria-label="punto decimal">.</button>
         </div>
       </div>
+
+      <div id="vista-pomodoro" class="vista pomodoro" hidden>
+        <h1 tabindex="-1">Pomodoro</h1>
+        <p id="tipo-pomodoro" class="tipo-pomodoro">Pomodoro</p>
+        <p id="reloj-pomodoro" class="reloj-pomodoro" role="timer">25:00</p>
+        <p id="indicador-pomodoro" class="indicador-pomodoro">Pomodoro 1 de 4</p>
+        <div class="controles-pomodoro" role="group" aria-label="Controles del Pomodoro">
+          <button id="iniciar-pausar-pomodoro" type="button">Iniciar</button>
+          <button id="reiniciar-pomodoro" type="button" aria-label="Reiniciar el intervalo">Reiniciar</button>
+          <button id="saltar-pomodoro" type="button" aria-label="Saltar al siguiente intervalo">Saltar</button>
+        </div>
+      </div>
+
+      <!-- Fuera de las Vistas: el fin de intervalo se anuncia en cualquiera. -->
+      <p id="aviso-pomodoro" class="solo-lectores" role="status" aria-live="polite" aria-atomic="true"></p>
 
       <div id="vista-acerca-de" class="vista acerca-de" hidden>
         <h1 tabindex="-1">Acerca de Tareas</h1>

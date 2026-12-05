@@ -3,6 +3,7 @@ import { aplicar } from "./lista.js";
 import { cargar, guardar } from "./almacen.js";
 import { montarUI } from "./ui.js";
 import { montarCalculadora } from "./ui-calculadora.js";
+import { montarPomodoro } from "./ui-pomodoro.js";
 
 let lista = cargar();
 
@@ -16,8 +17,11 @@ function despachar(accion) {
   ui.render(lista);
 }
 
-const ui = montarUI(document, despachar);
-ui.render(lista);
-
-// La Calculadora guarda su estado aparte, en memoria (no en localStorage).
+// La Calculadora y el Pomodoro guardan su estado aparte, en memoria (no en
+// localStorage). El Pomodoro se monta antes que la UI porque ésta usa su
+// título del documento (el reloj, mientras corre).
+const pomodoro = montarPomodoro(document);
 montarCalculadora(document);
+
+const ui = montarUI(document, despachar, pomodoro.titulo);
+ui.render(lista);

@@ -10,6 +10,14 @@ test("rutaDesdeHash con \"#/calculadora\" lleva a la Vista Calculadora", () => {
   assert.deepEqual(rutaDesdeHash("#/calculadora"), { vista: "calculadora", filtro: "todas" });
 });
 
+test("rutaDesdeHash con \"#/pomodoro\" lleva a la Vista Pomodoro", () => {
+  assert.deepEqual(rutaDesdeHash("#/pomodoro"), { vista: "pomodoro", filtro: "todas" });
+});
+
+test("tituloDeVista de la Vista Pomodoro es \"Pomodoro — Tareas\"", () => {
+  assert.equal(tituloDeVista("pomodoro"), "Pomodoro — Tareas");
+});
+
 test("tituloDeVista de la Vista Calculadora es \"Calculadora — Tareas\"", () => {
   assert.equal(tituloDeVista("calculadora"), "Calculadora — Tareas");
 });
