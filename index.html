@@ -11,6 +11,7 @@
     <nav class="menu" aria-label="Menú">
       <ul>
         <li><a href="#/" data-vista="tareas">Tareas</a></li>
+        <li><a href="#/calculadora" data-vista="calculadora">Calculadora</a></li>
         <li><a href="#/acerca-de" data-vista="acerca-de">Acerca de</a></li>
       </ul>
     </nav>
@@ -52,6 +53,37 @@
             Borrar completadas
           </button>
         </footer>
+      </div>
+
+      <div id="vista-calculadora" class="vista calculadora" hidden>
+        <h1 tabindex="-1">Calculadora</h1>
+        <output
+          id="visor-calculadora"
+          class="visor-calculadora"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label="Visor"
+        >0</output>
+        <div id="teclas-calculadora" class="teclas-calculadora" role="group" aria-label="Teclas">
+          <button type="button" data-tecla="C" aria-label="borrar todo">C</button>
+          <button type="button" data-tecla="⌫" aria-label="borrar último">⌫</button>
+          <button type="button" data-tecla="÷" aria-label="dividir" class="operador">÷</button>
+          <button type="button" data-tecla="×" aria-label="multiplicar" class="operador">×</button>
+          <button type="button" data-tecla="7">7</button>
+          <button type="button" data-tecla="8">8</button>
+          <button type="button" data-tecla="9">9</button>
+          <button type="button" data-tecla="−" aria-label="restar" class="operador">−</button>
+          <button type="button" data-tecla="4">4</button>
+          <button type="button" data-tecla="5">5</button>
+          <button type="button" data-tecla="6">6</button>
+          <button type="button" data-tecla="+" aria-label="sumar" class="operador">+</button>
+          <button type="button" data-tecla="1">1</button>
+          <button type="button" data-tecla="2">2</button>
+          <button type="button" data-tecla="3">3</button>
+          <button type="button" data-tecla="=" aria-label="igual" class="igual">=</button>
+          <button type="button" data-tecla="0" class="cero">0</button>
+          <button type="button" data-tecla="." aria-label="punto decimal">.</button>
+        </div>
       </div>
 
       <div id="vista-acerca-de" class="vista acerca-de" hidden>
