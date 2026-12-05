@@ -25,7 +25,7 @@ Qué **Tareas** de la **Lista** se muestran: todas, solo **Pendientes** o solo *
 _Avoid_: Pestaña, categoría
 
 **Vista**:
-Cada una de las pantallas de la app entre las que se navega desde el **Menú**: **Tareas** (la **Lista** con su **Filtro**), **Calculadora** y **Acerca de**.
+Cada una de las pantallas de la app entre las que se navega desde el **Menú**: **Tareas** (la **Lista** con su **Filtro**), **Calculadora**, **Pomodoro** y **Acerca de**.
 _Avoid_: Página, sección, pantalla
 
 **Menú**:
@@ -35,3 +35,17 @@ _Avoid_: Sidebar, nav, barra lateral
 **Calculadora**:
 La **Vista** con una calculadora de bolsillo: cada operación se resuelve al ingresar el siguiente operador, sin precedencia.
 _Avoid_: Calc, calculador
+
+### Pomodoro
+
+**Pomodoro**:
+Un intervalo de foco de duración fija. También da nombre a la **Vista** que lleva el reloj de **Pomodoros** y **Descansos**.
+_Avoid_: Sesión, sprint, bloque
+
+**Descanso**:
+La pausa entre dos **Pomodoros**; es corto, salvo al cerrar un **Ciclo**, donde es largo.
+_Avoid_: Break, pausa
+
+**Ciclo**:
+Una serie de cuatro **Pomodoros** con sus **Descansos**, que termina en un **Descanso** largo.
+_Avoid_: Ronda, set
